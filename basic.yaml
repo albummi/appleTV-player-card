@@ -1,4 +1,0 @@
-type: custom:appletv-player-card
-entity: media_player.appletv
-volume_entity: media_player.arc
-ticker: true
