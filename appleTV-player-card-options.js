@@ -5,26 +5,33 @@
   var EDITOR = TYPE + '-editor';
   var STYLE_ID = 'appletv-shortcuts-style';
 
-  function parseServiceData(value) {
-    if (!value) return {};
-    if (typeof value === 'object') return value;
-    try { return JSON.parse(value); } catch (e) { return {}; }
+  function parseServiceValue(value) {
+    var trimmed = String(value).trim();
+    if (trimmed === 'true') return true;
+    if (trimmed === 'false') return false;
+    if (trimmed === 'null') return null;
+    if (trimmed !== '' && !isNaN(Number(trimmed))) return Number(trimmed);
+    return value;
   }
 
   function triggerShortcut(card, shortcut) {
     var entityId = card._config && card._config.entity;
     if (!entityId || !card._hass) return;
 
+    if (shortcut.service_domain && shortcut.service_name) {
+      var serviceData = Object.assign({ entity_id: entityId }, shortcut.service_data || {});
+      card._hass.callService(shortcut.service_domain, shortcut.service_name, serviceData);
+      return;
+    }
     if (shortcut.service) {
       var parts = String(shortcut.service).split('.', 2);
       if (parts.length === 2) {
         card._hass.callService(parts[0], parts[1], Object.assign(
-          { entity_id: entityId }, parseServiceData(shortcut.service_data)
+          { entity_id: entityId }, shortcut.service_data || {}
         ));
       }
       return;
     }
-
     if (shortcut.source) {
       card._hass.callService('media_player', 'select_source', {
         entity_id: entityId,
@@ -32,7 +39,6 @@
       });
       return;
     }
-
     if (shortcut.media_content_id) {
       card._hass.callService('media_player', 'play_media', {
         entity_id: entityId,
@@ -54,13 +60,12 @@
       '.appletv-shortcut-editor{display:block;margin:16px 0}' +
       '.appletv-shortcut-editor fieldset{border:1px solid var(--divider-color);border-radius:8px;margin:12px 0;padding:12px}' +
       '.appletv-shortcut-editor label{display:block;margin:8px 0 4px;font-weight:500}' +
-      '.appletv-shortcut-editor input,.appletv-shortcut-editor select,.appletv-shortcut-editor textarea{' +
-      'box-sizing:border-box;width:100%;padding:8px;color:var(--primary-text-color);' +
-      'background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:4px}' +
-      '.appletv-shortcut-editor textarea{font-family:monospace}' +
-      '.appletv-shortcut-editor .shortcut-actions{display:flex;gap:8px;align-items:center}' +
-      '.appletv-shortcut-editor .shortcut-actions button{margin-top:8px}' +
-      '.appletv-shortcut-editor .shortcut-error{color:var(--error-color);min-height:1.2em}';
+      '.appletv-shortcut-editor input,.appletv-shortcut-editor select{box-sizing:border-box;width:100%;padding:8px;' +
+      'color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:4px}' +
+      '.appletv-shortcut-editor .service-data-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin:8px 0}' +
+      '.appletv-shortcut-editor .shortcut-actions{display:flex;gap:8px;align-items:center;margin-top:12px}' +
+      '.appletv-shortcut-editor .shortcut-error{color:var(--error-color);min-height:1.2em}' +
+      '.appletv-shortcut-editor .icon-preview{display:inline-flex;align-items:center;gap:8px;margin-top:6px}';
     if (root.appendChild) root.appendChild(style);
   }
 
@@ -136,7 +141,6 @@
     Object.keys(attributes || {}).forEach(function (key) {
       if (key === 'value') node.value = attributes[key];
       else if (key === 'type') node.type = attributes[key];
-      else if (key === 'rows') node.rows = attributes[key];
       else node.setAttribute(key, attributes[key]);
     });
     if (text !== undefined) node.textContent = text;
@@ -172,13 +176,13 @@
       var config = this._config || {};
       wrap.replaceChildren();
       wrap.append(
-        element('h3', {}, 'Shortcuts'),
-        element('p', {}, 'Lege Schnellwahltasten an. Pro Shortcut kannst du ein MDI-Icon oder Bild sowie eine Quelle, Medienwiedergabe oder einen Home-Assistant-Service konfigurieren.')
+        element('h3', {}, 'Schnellwahltasten'),
+        element('p', {}, 'Hier kannst du Schnellwahltasten direkt über Formularfelder anlegen und bearbeiten.')
       );
 
-      var statesInput = element('input', { type: 'text', value: Array.isArray(config.shortcuts_states) ? config.shortcuts_states.join(', ') : '' });
+      var statesInput = addField(wrap, 'Schnellwahltasten nur bei diesen Player-Zuständen anzeigen (kommagetrennt; leer = immer)',
+        element('input', { type: 'text', value: Array.isArray(config.shortcuts_states) ? config.shortcuts_states.join(', ') : '' }));
       statesInput.placeholder = 'off, standby, idle';
-      addField(wrap, 'Shortcuts nur bei diesen Player-Zuständen anzeigen (kommagetrennt; leer = immer)', statesInput);
       statesInput.addEventListener('change', function () {
         var next = Object.assign({}, editor._config);
         var states = statesInput.value.split(',').map(function (value) { return value.trim(); }).filter(Boolean);
@@ -201,30 +205,52 @@
         editor._emitExtraConfig(next);
       }
 
-      shortcuts.forEach(function (item, index) {
+      function renderShortcut(item, index) {
         var box = element('fieldset');
-        box.appendChild(element('legend', {}, 'Shortcut ' + (index + 1)));
+        box.appendChild(element('legend', {}, 'Schnellwahltaste ' + (index + 1)));
+
         var nameInput = addField(box, 'Name', element('input', { type: 'text', value: item.name || '' }));
         nameInput.placeholder = 'Netflix';
         nameInput.addEventListener('change', function () { item.name = nameInput.value.trim(); saveShortcuts(shortcuts); });
 
-        var iconInput = addField(box, 'Shortcut-Icon (MDI)', element('input', { type: 'text', value: item.icon || '' }));
-        iconInput.placeholder = 'mdi:television-play';
-        iconInput.addEventListener('change', function () { item.icon = iconInput.value.trim(); if (item.icon) delete item.image; saveShortcuts(shortcuts); });
+        var appearance = element('select');
+        [['icon', 'MDI-Icon'], ['image', 'Bild/Logo']].forEach(function (choice) {
+          appearance.appendChild(element('option', { value: choice[0] }, choice[1]));
+        });
+        appearance.value = item.image ? 'image' : 'icon';
+        addField(box, 'Symboltyp', appearance);
 
-        var imageInput = addField(box, 'Oder Bild-URL', element('input', { type: 'url', value: item.image || '' }));
-        imageInput.placeholder = 'https://example.com/logo.png';
-        imageInput.addEventListener('change', function () { item.image = imageInput.value.trim(); if (item.image) delete item.icon; saveShortcuts(shortcuts); });
+        var symbolFields = element('div');
+        box.appendChild(symbolFields);
+        function renderSymbol() {
+          symbolFields.replaceChildren();
+          if (appearance.value === 'icon') {
+            var iconInput = addField(symbolFields, 'MDI-Icon', element('input', { type: 'text', value: item.icon || '' }));
+            iconInput.placeholder = 'mdi:television-play';
+            iconInput.addEventListener('change', function () { item.icon = iconInput.value.trim(); delete item.image; saveShortcuts(shortcuts); });
+            var preview = element('div', { class: 'icon-preview' });
+            if (iconInput.value.trim()) {
+              var icon = element('ha-icon', { icon: iconInput.value.trim() });
+              preview.append(icon, element('span', {}, 'Vorschau'));
+            }
+            symbolFields.appendChild(preview);
+          } else {
+            var imageInput = addField(symbolFields, 'Bild-/Logo-URL', element('input', { type: 'url', value: item.image || '' }));
+            imageInput.placeholder = '/local/logo.png oder https://example.com/logo.png';
+            imageInput.addEventListener('change', function () { item.image = imageInput.value.trim(); delete item.icon; saveShortcuts(shortcuts); });
+          }
+        }
+        appearance.addEventListener('change', renderSymbol);
+        renderSymbol();
 
-        var colorInput = addField(box, 'Farbe (optional)', element('input', { type: 'text', value: item.color || '' }));
-        colorInput.placeholder = '#ffffff oder CSS-Farbname';
-        colorInput.addEventListener('change', function () { item.color = colorInput.value.trim(); saveShortcuts(shortcuts); });
+        var colorInput = addField(box, 'Farbe (optional)', element('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : '#ffffff' }));
+        colorInput.addEventListener('change', function () { item.color = colorInput.value; saveShortcuts(shortcuts); });
 
         var action = element('select');
-        [['source', 'Quelle/App auswählen'], ['media', 'Medien abspielen'], ['service', 'Home-Assistant-Service']].forEach(function (choice) {
+        [['source', 'Quelle/App auswählen'], ['media', 'Medien abspielen'], ['service', 'Home-Assistant-Service ausführen']].forEach(function (choice) {
           action.appendChild(element('option', { value: choice[0] }, choice[1]));
         });
-        action.value = item.service ? 'service' : (item.media_content_id ? 'media' : 'source');
+        action.value = item.service || item.service_domain ? 'service' : (item.media_content_id ? 'media' : 'source');
         addField(box, 'Aktion', action);
         var actionFields = element('div');
         box.appendChild(actionFields);
@@ -234,41 +260,94 @@
           if (action.value === 'source') {
             var sourceInput = addField(actionFields, 'Quellenname', element('input', { type: 'text', value: item.source || '' }));
             sourceInput.placeholder = 'Apple TV';
-            sourceInput.addEventListener('change', function () { item.source = sourceInput.value.trim(); delete item.media_content_id; delete item.media_content_type; delete item.service; delete item.service_data; saveShortcuts(shortcuts); });
+            sourceInput.addEventListener('change', function () {
+              item.source = sourceInput.value.trim();
+              delete item.media_content_id; delete item.media_content_type;
+              delete item.service; delete item.service_domain; delete item.service_name; delete item.service_data;
+              saveShortcuts(shortcuts);
+            });
           } else if (action.value === 'media') {
             var idInput = addField(actionFields, 'Media Content ID', element('input', { type: 'text', value: item.media_content_id || '' }));
-            idInput.addEventListener('change', function () { item.media_content_id = idInput.value.trim(); delete item.source; delete item.service; delete item.service_data; saveShortcuts(shortcuts); });
+            idInput.addEventListener('change', function () {
+              item.media_content_id = idInput.value.trim();
+              delete item.source; delete item.service; delete item.service_domain; delete item.service_name; delete item.service_data;
+              saveShortcuts(shortcuts);
+            });
             var typeInput = addField(actionFields, 'Media Content Type', element('input', { type: 'text', value: item.media_content_type || 'music' }));
             typeInput.placeholder = 'music, video, ...';
             typeInput.addEventListener('change', function () { item.media_content_type = typeInput.value.trim(); saveShortcuts(shortcuts); });
           } else {
-            var serviceInput = addField(actionFields, 'Service (domain.service)', element('input', { type: 'text', value: item.service || '' }));
-            serviceInput.placeholder = 'script.turn_on';
-            serviceInput.addEventListener('change', function () { item.service = serviceInput.value.trim(); delete item.source; delete item.media_content_id; delete item.media_content_type; saveShortcuts(shortcuts); });
-            var dataInput = addField(actionFields, 'Service-Daten (JSON-Objekt)', element('textarea', { rows: 4, value: JSON.stringify(item.service_data || {}, null, 2) }));
-            dataInput.addEventListener('change', function () {
-              try {
-                var data = dataInput.value.trim() ? JSON.parse(dataInput.value) : {};
-                if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error('Daten müssen ein Objekt sein.');
-                item.service_data = data;
-                saveShortcuts(shortcuts);
-              } catch (e) { error.textContent = e.message || 'Ungültige Service-Daten.'; }
+            var domainInput = addField(actionFields, 'Service-Bereich (Domain)', element('input', { type: 'text', value: item.service_domain || (item.service || '').split('.')[0] || '' }));
+            domainInput.placeholder = 'script';
+            domainInput.addEventListener('change', function () { item.service_domain = domainInput.value.trim(); delete item.source; delete item.media_content_id; delete item.media_content_type; saveShortcuts(shortcuts); });
+            var serviceNameInput = addField(actionFields, 'Service', element('input', { type: 'text', value: item.service_name || (item.service || '').split('.')[1] || '' }));
+            serviceNameInput.placeholder = 'turn_on';
+            serviceNameInput.addEventListener('change', function () { item.service_name = serviceNameInput.value.trim(); delete item.source; delete item.media_content_id; delete item.media_content_type; saveShortcuts(shortcuts); });
+
+            var dataTitle = element('h4', {}, 'Zusätzliche Service-Daten (optional)');
+            actionFields.appendChild(dataTitle);
+            var dataRows = element('div');
+            actionFields.appendChild(dataRows);
+            var serviceData = Object.assign({}, item.service_data || {});
+            function renderDataRows() {
+              dataRows.replaceChildren();
+              Object.keys(serviceData).forEach(function (key) {
+                var line = element('div', { class: 'service-data-row' });
+                var keyInput = element('input', { type: 'text', value: key });
+                keyInput.setAttribute('aria-label', 'Datenname');
+                keyInput.placeholder = 'Datenname';
+                var valueInput = element('input', { type: 'text', value: String(serviceData[key]) });
+                valueInput.setAttribute('aria-label', 'Wert');
+                valueInput.placeholder = 'Wert';
+                var removeData = element('button', { type: 'button' }, 'Entfernen');
+                keyInput.addEventListener('change', function () {
+                  var newKey = keyInput.value.trim();
+                  if (!newKey) return;
+                  var value = serviceData[key];
+                  delete serviceData[key];
+                  serviceData[newKey] = value;
+                  item.service_data = serviceData;
+                  saveShortcuts(shortcuts);
+                });
+                valueInput.addEventListener('change', function () {
+                  serviceData[key] = parseServiceValue(valueInput.value);
+                  item.service_data = serviceData;
+                  saveShortcuts(shortcuts);
+                });
+                removeData.addEventListener('click', function () {
+                  delete serviceData[key];
+                  item.service_data = serviceData;
+                  saveShortcuts(shortcuts);
+                });
+                line.append(keyInput, valueInput, removeData);
+                dataRows.appendChild(line);
+              });
+            }
+            renderDataRows();
+            var addData = element('button', { type: 'button' }, 'Service-Datum hinzufügen');
+            addData.addEventListener('click', function () {
+              var newKey = 'data_' + (Object.keys(serviceData).length + 1);
+              serviceData[newKey] = '';
+              item.service_data = serviceData;
+              saveShortcuts(shortcuts);
             });
+            actionFields.appendChild(addData);
           }
         }
         action.addEventListener('change', renderAction);
         renderAction();
 
-        var remove = element('button', { type: 'button' }, 'Shortcut entfernen');
+        var remove = element('button', { type: 'button' }, 'Schnellwahltaste entfernen');
         remove.addEventListener('click', function () {
           shortcuts.splice(index, 1);
           saveShortcuts(shortcuts);
         });
         box.appendChild(remove);
         list.appendChild(box);
-      });
+      }
 
-      var add = element('button', { type: 'button' }, 'Shortcut hinzufügen');
+      shortcuts.forEach(renderShortcut);
+      var add = element('button', { type: 'button' }, 'Schnellwahltaste hinzufügen');
       add.addEventListener('click', function () {
         shortcuts.push({ name: '', icon: 'mdi:television-play', source: '' });
         saveShortcuts(shortcuts);
