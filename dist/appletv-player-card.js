@@ -43,7 +43,7 @@
 
   var CSS = [
     ':host{display:block;height:100%}',
-    'ha-card{height:100%;min-height:420px;box-sizing:border-box;display:flex;',
+    'ha-card{height:100%;min-height:42px;box-sizing:border-box;display:flex;',
     '  flex-direction:column;gap:12px;padding:16px;overflow:hidden}',
 
     /* Artwork / Shortcut-Bereich: Platz bleibt immer reserviert, damit nichts springt */
