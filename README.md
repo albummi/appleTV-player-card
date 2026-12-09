@@ -29,16 +29,14 @@ ticker: true
 shortcuts_states: [off, standby, idle]
 shortcuts:
   - name: Netflix
-    target_type: app
-    target: Netflix
     icon: mdi:netflix
-  - name: Website
-    target_type: url
-    target: https://example.com
-    image: /local/example.png
+    source: Netflix
+  - name: Radio SWR3
+    icon: mdi:radio
+    service: script.radio_swr3
 ```
 
-Im visuellen Editor lassen sich Ziele wie Apple TV, Netflix oder YouTube als App/Quelle oder URL hinzufügen. Ein Ziel besitzt einen Anzeigenamen, Zieltyp und Zielwert; Icon/Bild und Farbe sind optional.
+Shortcuts werden im visuellen Editor als Home-Assistant-Objektliste konfiguriert. Pro Shortcut kann eine App/Quelle (`source`), eine Stream-URL oder Medien-ID (`media_content_id` und `media_content_type`) oder ein eigener Service (`service` und optional `service_data`) verwendet werden. Es gibt keine JSON-Textarea.
 
 ## Lizenz
 
