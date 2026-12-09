@@ -9,14 +9,14 @@ Schlanke Lovelace-Karte für **Home Assistant**. Die Karte skaliert mit dem verf
 ### HACS
 
 1. HACS → ⋮ → *Benutzerdefinierte Repositories* → `https://github.com/albummi/appleTV-player-card`, Kategorie **Dashboard**.
-2. Nach Veröffentlichung/Tagging der aktuellen Version die Karte in HACS installieren bzw. aktualisieren.
+2. Karte in HACS installieren bzw. aktualisieren.
 3. Browser-Cache leeren oder das Dashboard neu laden.
 
 ### Manuell
 
-Die Datei `dist/appleTV-player-card.js` nach `/config/www/` kopieren. Dann unter *Einstellungen → Dashboards → ⋮ → Ressourcen* als JavaScript-Modul hinzufügen:
+Die Dateien `appleTV-player-card-loader.js`, `appleTV-player-card.js` und `appleTV-player-card-options.js` samt Verzeichnisstruktur nach `/config/www/appleTV-player-card/` kopieren. Dann unter *Einstellungen → Dashboards → ⋮ → Ressourcen* als JavaScript-Modul hinzufügen:
 
-- URL: `/local/appleTV-player-card.js`
+- URL: `/local/appleTV-player-card/appleTV-player-card-loader.js`
 - Typ: **JavaScript-Modul**
 
 ## Konfiguration
@@ -32,23 +32,15 @@ shortcuts:
     icon: mdi:television-play
     source: Apple TV
   - name: Netflix
-    icon: mdi:movie-open
+    image: /local/netflix.png
     source: Netflix
 ```
 
+Im visuellen Editor lassen sich Shortcut-Zustände, Name, Icon oder Bild, Farbe sowie Quellen-, Medien- und Service-Aktionen konfigurieren.
+
 ## Shortcut-Aktionen
 
-Pro Eintrag genügt eine Aktion. Reihenfolge: `service` → `source` → `media_content_id`.
-
-| Feld | Beschreibung |
-|---|---|
-| `name` | Beschriftung (Pflicht) |
-| `icon` | MDI-Icon, z. B. `mdi:radio` |
-| `image` | URL eines eigenen Logos statt Icon |
-| `color` | Optionale Icon-/Textfarbe |
-| `source` | App-/Quellenname → `media_player.select_source` |
-| `media_content_id` + `media_content_type` | → `media_player.play_media` |
-| `service` + `service_data` | Beliebiger Service, z. B. ein Script |
+Pro Shortcut eine Aktion: `source` (Quelle/App), `media_content_id` plus `media_content_type`, oder `service` plus optionale `service_data`.
 
 ## Lizenz
 
