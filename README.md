@@ -28,19 +28,17 @@ volume_entity: media_player.arc
 ticker: true
 shortcuts_states: [off, standby, idle]
 shortcuts:
-  - name: Apple TV
-    icon: mdi:television-play
-    source: Apple TV
   - name: Netflix
-    image: /local/netflix.png
-    source: Netflix
+    target_type: app
+    target: Netflix
+    icon: mdi:netflix
+  - name: Website
+    target_type: url
+    target: https://example.com
+    image: /local/example.png
 ```
 
-Im visuellen Editor lassen sich Shortcut-Zustände, Name, Icon oder Bild, Farbe sowie Quellen-, Medien- und Service-Aktionen konfigurieren.
-
-## Shortcut-Aktionen
-
-Pro Shortcut eine Aktion: `source` (Quelle/App), `media_content_id` plus `media_content_type`, oder `service` plus optionale `service_data`.
+Im visuellen Editor lassen sich Ziele wie Apple TV, Netflix oder YouTube als App/Quelle oder URL hinzufügen. Ein Ziel besitzt einen Anzeigenamen, Zieltyp und Zielwert; Icon/Bild und Farbe sind optional.
 
 ## Lizenz
 
