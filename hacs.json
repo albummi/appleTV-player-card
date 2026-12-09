@@ -1,5 +1,5 @@
 {
   "name": "AppleTV Player Card",
   "render_readme": true,
-  "filename": "dist/appletv-player-card.js"
+  "filename": "appletv-player-card.js"
 }
