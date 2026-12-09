@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Added a responsive HACS entry point that scales the card controls and shortcut tiles to the available grid size, including compact 4×4 layouts, and removes the fixed minimum height that caused overflow.
+
 ## 1.2.0
 - Card sizing now follows its available grid dimensions and prevents overflow in compact layouts (including 4×4 through 12×12).
 - HACS entry point now matches the repository file layout and loads the implementation bundle.
