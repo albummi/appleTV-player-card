@@ -1,18 +1,6 @@
 /*
- * appletv-player-card.js  v1.0.0
- * Player-Karte für ein 480×480-Panel (Android-WebView, schwacher SoC).
- *
- * - Anzeige / Play-Pause / Power:  entity         (z. B. media_player.appletv)
- * - Lautstärke:                    volume_entity  (z. B. media_player.arc)
- * - Artwork nur bei playing/paused, sonst leer
- * - Ticker nur bei zu langem Text UND nur während playing, nur per transform
- * - GUI-Editor (ha-form), keine externen Abhängigkeiten, ES2017-kompatibel
- *
- * YAML:
- *   type: custom:appletv-player-card
- *   entity: media_player.appletv
- *   volume_entity: media_player.arc
- *   ticker: true
+ * appletv-player-card.js  v1.3.1
+ * Responsive Apple TV player card for Home Assistant.
  */
 (function () {
   'use strict';
@@ -33,20 +21,25 @@
   };
 
   var CSS = [
-    ':host{display:block;height:100%}',
-    'ha-card{height:100%;min-height:420px;box-sizing:border-box;display:flex;',
-    '  flex-direction:column;gap:12px;padding:16px;overflow:hidden}',
+    ':host{display:block;height:100%;min-height:0;container-type:size}',
+    'ha-card{height:100%;min-height:0;box-sizing:border-box;display:flex;',
+    '  flex-direction:column;gap:clamp(2px,1.5cqh,12px);',
+    '  padding:clamp(4px,2cqh,16px);overflow:hidden}',
 
     /* Artwork: Platz bleibt immer reserviert, damit nichts springt */
     '.art{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}',
     '.art img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}',
     '.art img[hidden]{display:none}',
 
-    /* Texte */
-    '.txt{text-align:center;flex:0 0 auto}',
+    /* Texte passen sich der verfügbaren Kartenhöhe an */
+    '.txt{text-align:center;flex:0 0 auto;min-width:0}',
     '.mq{overflow:hidden;white-space:nowrap}',
-    '.mq.t{font-size:26px;font-weight:600;line-height:34px;height:34px;color:var(--primary-text-color)}',
-    '.mq.s{font-size:18px;line-height:26px;height:26px;color:var(--secondary-text-color)}',
+    '.mq.t{font-size:clamp(12px,5cqh,26px);font-weight:600;',
+    '  line-height:clamp(18px,7cqh,34px);height:clamp(18px,7cqh,34px);',
+    '  color:var(--primary-text-color)}',
+    '.mq.s{font-size:clamp(10px,4cqh,18px);',
+    '  line-height:clamp(14px,5.5cqh,26px);height:clamp(14px,5.5cqh,26px);',
+    '  color:var(--secondary-text-color)}',
     '.mi{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}',
 
     /* Ticker: nur transform, kein Layout/Paint pro Frame */
@@ -54,30 +47,32 @@
     '  animation:tick var(--t,10s) linear infinite alternate}',
     '@keyframes tick{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d,0px))}}',
 
-    /* Buttons */
-    '.row{display:flex;align-items:center;justify-content:center;gap:24px;flex:0 0 auto}',
-    '.btn{width:64px;height:64px;border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;',
+    /* Buttons skalieren mit der Karte */
+    '.row{display:flex;align-items:center;justify-content:center;',
+    '  gap:clamp(4px,4cqw,24px);flex:0 0 auto}',
+    '.btn{width:clamp(28px,14cqh,64px);height:clamp(28px,14cqh,64px);',
+    '  border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;',
     '  display:flex;align-items:center;justify-content:center;',
     '  background:var(--secondary-background-color);color:var(--primary-text-color);',
     '  -webkit-tap-highlight-color:transparent}',
-    '.btn ha-icon{--mdc-icon-size:30px;pointer-events:none}',
-    '.btn.big{width:84px;height:84px;background:var(--primary-color);color:var(--text-primary-color,#fff)}',
-    '.btn.big ha-icon{--mdc-icon-size:42px}',
+    '.btn ha-icon{--mdc-icon-size:clamp(16px,7cqh,30px);pointer-events:none}',
+    '.btn.big{width:clamp(36px,19cqh,84px);height:clamp(36px,19cqh,84px);',
+    '  background:var(--primary-color);color:var(--text-primary-color,#fff)}',
+    '.btn.big ha-icon{--mdc-icon-size:clamp(20px,9.5cqh,42px)}',
     '.btn.on{color:var(--primary-color)}',
-    '.btn.sm{width:48px;height:48px}',
+    '.btn.sm{width:clamp(24px,10cqh,48px);height:clamp(24px,10cqh,48px)}',
     '.btn:active{opacity:.7}',
     '.btn[disabled]{opacity:.35;pointer-events:none}',
 
     /* Lautstärke */
-    '.vol{display:flex;align-items:center;gap:10px;flex:0 0 auto}',
+    '.vol{display:flex;align-items:center;gap:clamp(3px,2cqw,10px);flex:0 0 auto}',
     '.vol[hidden]{display:none}',
-    '.vol input{flex:1 1 auto;min-width:0;height:40px;margin:0;accent-color:var(--primary-color)}',
-    '.vol .lbl{width:48px;text-align:right;font-size:16px;color:var(--secondary-text-color)}'
+    '.vol input{flex:1 1 auto;min-width:0;height:clamp(20px,8cqh,40px);margin:0;',
+    '  accent-color:var(--primary-color)}',
+    '.vol .lbl{width:clamp(30px,10cqw,48px);text-align:right;',
+    '  font-size:clamp(11px,3.5cqh,16px);color:var(--secondary-text-color)}'
   ].join('\n');
 
-  /* ------------------------------------------------------------------ */
-  /*  Karte                                                              */
-  /* ------------------------------------------------------------------ */
   class AppleTvPlayerCard extends HTMLElement {
     static getConfigElement() { return document.createElement(EDITOR); }
     static getStubConfig() { return Object.assign({}, STUB); }
@@ -130,7 +125,6 @@
       if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
     }
 
-    /* ---------- DOM einmalig aufbauen ---------- */
     _build() {
       if (this._built) { this._applyVolumeVisibility(); return; }
       var r = this.shadowRoot;
@@ -173,8 +167,6 @@
       this._pp.addEventListener('click', function () { self._call(self._config.entity, 'media_play_pause'); });
       this._vm.addEventListener('click', function () { self._nudge(-0.03); });
       this._vp.addEventListener('click', function () { self._nudge(0.03); });
-
-      /* Nur beim Loslassen senden – schont Netzwerk und SoC */
       this._slider.addEventListener('input', function () {
         self._dragging = true;
         self._lbl.textContent = self._slider.value + ' %';
@@ -192,7 +184,6 @@
       if (this._volBox) this._volBox.hidden = !this._config.volume_entity;
     }
 
-    /* ---------- Aktionen ---------- */
     _call(entityId, service, extra) {
       if (!this._hass || !entityId) return;
       var data = Object.assign({ entity_id: entityId }, extra || {});
@@ -219,7 +210,6 @@
       this._setVolume(next);
     }
 
-    /* ---------- Rendering (nur bei geänderten State-Objekten) ---------- */
     _update(force) {
       var h = this._hass, c = this._config;
       if (!h || !c) return;
@@ -233,8 +223,6 @@
       var playing = st === 'playing';
       var active = playing || st === 'paused';
       var name = a.friendly_name || c.entity;
-
-      /* Texte */
       var title, sub;
       if (active) {
         title = a.media_title || a.app_name || name;
@@ -251,7 +239,6 @@
       this._setText(this._title, title, allowTick, 'title');
       this._setText(this._sub, sub, allowTick, 'sub');
 
-      /* Artwork nur bei playing/paused */
       var url = '';
       if (active && a.entity_picture) {
         url = typeof h.hassUrl === 'function' ? h.hassUrl(a.entity_picture) : a.entity_picture;
@@ -267,7 +254,6 @@
         }
       }
 
-      /* Buttons */
       var icon = playing ? 'mdi:pause' : 'mdi:play';
       if (icon !== this._ppIcon) {
         this._ppIcon = icon;
@@ -279,7 +265,6 @@
       var isOn = !(st === 'off' || st === 'standby' || unavailable);
       this._power.classList.toggle('on', isOn);
 
-      /* Lautstärke */
       if (c.volume_entity) {
         var lvl = v ? v.attributes.volume_level : undefined;
         var ok = typeof lvl === 'number';
@@ -294,7 +279,6 @@
       }
     }
 
-    /* ---------- Ticker ---------- */
     _setText(mq, text, allow, key) {
       var mi = mq.firstChild;
       text = text || '\u00A0';
@@ -325,19 +309,16 @@
       mi.classList.remove('tick');
       if (!mq._allow) return;
       var box = mq.clientWidth;
-      if (!box) return;                       /* noch nicht sichtbar */
-      var over = mi.scrollWidth - box;        /* gesamte Textbreite – Sichtbreite */
-      if (over <= 4) return;                  /* passt → kein Ticker */
-      var secs = Math.max(6, over / 35 + 3);  /* ~35 px/s + Pausen an den Enden */
+      if (!box) return;
+      var over = mi.scrollWidth - box;
+      if (over <= 4) return;
+      var secs = Math.max(6, over / 35 + 3);
       mi.style.setProperty('--d', (-over) + 'px');
       mi.style.setProperty('--t', secs.toFixed(1) + 's');
       mi.classList.add('tick');
     }
   }
 
-  /* ------------------------------------------------------------------ */
-  /*  GUI-Editor                                                         */
-  /* ------------------------------------------------------------------ */
   var SCHEMA = [
     { name: 'entity', required: true, selector: { entity: { domain: 'media_player' } } },
     { name: 'volume_entity', selector: { entity: { domain: 'media_player' } } },
@@ -355,7 +336,6 @@
 
   class AppleTvPlayerCardEditor extends HTMLElement {
     connectedCallback() {
-      /* sorgt dafür, dass der Entity-Picker im Editor geladen ist */
       try {
         if (!customElements.get('ha-entity-picker') && window.loadCardHelpers) {
           window.loadCardHelpers().then(function (h) {
@@ -406,7 +386,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ */
   if (!customElements.get(TYPE)) customElements.define(TYPE, AppleTvPlayerCard);
   if (!customElements.get(EDITOR)) customElements.define(EDITOR, AppleTvPlayerCardEditor);
 
@@ -414,7 +393,7 @@
   window.customCards.push({
     type: TYPE,
     name: 'Apple-TV-Player-Karte',
-    description: 'Kompakte Player-Karte (480×480) mit Artwork, Ticker und separater Lautstärke-Entität.',
+    description: 'Responsive Player-Karte mit Artwork, Ticker und separater Lautstärke-Entität.',
     preview: false
   });
 })();
