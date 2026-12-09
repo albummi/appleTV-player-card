@@ -1,5 +1,5 @@
 /* Home Assistant entry point. Keep the card implementation in dist and apply
- * sizing overrides after it builds its shadow DOM. */
+ * responsive sizing after the implementation has built its shadow DOM. */
 import './dist/appletv-player-card.js';
 
 const Card = customElements.get('appletv-player-card');
@@ -15,25 +15,30 @@ if (Card && !Card.prototype._responsiveSizingPatched) {
     style.textContent = `
       :host {
         display: block;
+        width: 100%;
         height: 100%;
-        min-height: 0;
         min-width: 0;
+        min-height: 0;
+        max-height: 100%;
+        overflow: hidden;
         container-type: size;
       }
       ha-card {
         box-sizing: border-box !important;
+        display: grid !important;
+        grid-template-rows: minmax(0, 1fr) auto auto auto;
         width: 100%;
         height: 100% !important;
-        min-height: 0 !important;
         min-width: 0;
+        min-height: 0 !important;
+        max-height: 100%;
         gap: clamp(2px, 1.5cqh, 12px) !important;
         padding: clamp(4px, 2cqh, 16px) !important;
         overflow: hidden;
       }
       .art {
-        flex: 1 1 0;
-        min-height: 0;
         min-width: 0;
+        min-height: 0;
         overflow: hidden;
       }
       .art img.cover {
