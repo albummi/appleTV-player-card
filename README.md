@@ -2,49 +2,43 @@
 
 # AppleTV Player Card
 
-Schlanke Lovelace-Karte für **Home Assistant**, gebaut für kleine Wand-Panels (480×480, Android-WebView, schwacher SoC).
-Eine einzige JS-Datei, keine Abhängigkeiten, mit GUI-Editor.
-
-> Die Bilder in diesem Repo sind Mockup-Renderings der echten Karte mit Platzhalter-Icons und Beispiel-Cover – keine Screenshots aus einer echten Home-Assistant-Installation. Gern durch eigene Screenshots ersetzen (`docs/`).
-
-| Wiedergabe | Laufschrift | Player aus → Shortcuts |
-|---|---|---|
-| <img src="docs/preview-playing.png" width="260"> | <img src="docs/preview-ticker.png" width="260"> | <img src="docs/preview-shortcuts.png" width="260"> |
+Schlanke Lovelace-Karte für **Home Assistant**, gebaut für kleine Wand-Panels (480×480, Android-WebView, schwacher SoC). Eine einzelne JS-Datei, keine Abhängigkeiten, mit GUI-Editor.
 
 ## Features
 
-- **Anzeige, Play/Pause und Power** über eine Player-Entität (z. B. `media_player.appletv`)
-- **Lautstärke** über eine *separate* Entität (z. B. `media_player.arc`): Slider sowie leiser/lauter, gesendet wird erst beim Loslassen
-- **Artwork nur bei `playing` und `paused`**, sonst leer
-- **Ticker (Laufschrift)** nur bei zu langem Text und nur während `playing`, ausschließlich per CSS-`transform` (kein Layout/Repaint pro Frame)
-- **Shortcuts**: Ist der Player aus (Standard: `off`, `standby`, `idle`), ersetzen frei definierbare Kacheln das Artwork, z. B. Netflix, Apple TV, Prime, Musik oder Radiosender. Ein Klick startet die Quelle auf dem Apple TV – ist er aus, wird er erst eingeschaltet
-- **GUI-Editor** für alles (Entitäten, Ticker, Shortcuts)
-- Auf Performance getrimmt: DOM wird einmal aufgebaut, Updates nur bei geänderten State-Objekten, keine Blur-/Schatten-Effekte, keine Abhängigkeiten
+- Anzeige, Play/Pause und Power über eine `media_player`-Entität.
+- Optionale **Remote-Entität**: Wird vor Power- und Shortcut-Aktionen eingeschaltet, bevor der Apple TV gesteuert wird.
+- Lautstärke über eine separate `media_player`-Entität; Sichtbarkeit im Editor steuerbar.
+- Optionaler Mute-Button neben Play/Pause.
+- Optionale Restlaufzeit rechts neben Play/Pause (wenn die Integration `media_duration` und `media_position` bereitstellt).
+- Artwork aus `entity_picture`; ohne Cover wird bei aktiver App deren Shortcut-Icon als Fallback gezeigt.
+- Ticker nur bei längeren Titeln während `playing`.
+- Shortcuts können Apps/Quellen oder Medien starten. Bei ausgeschaltetem Apple TV wird zuerst die Remote aktiviert, danach der Player eingeschaltet und anschließend die Shortcut-Aktion ausgeführt.
+- GUI-Editor für Entitäten, Anzeigeoptionen und Shortcuts.
 
 ## Installation
 
-### HACS (Custom Repository)
+### HACS
 
-1. HACS → ⋮ → *Benutzerdefinierte Repositories* → URL dieses Repos, Kategorie **Dashboard** (früher „Lovelace“)
-2. Karte installieren, Browser-Cache leeren bzw. Panel neu laden
+HACS → ⋮ → *Benutzerdefinierte Repositories* → URL dieses Repos, Kategorie **Dashboard**. Karte installieren und Dashboard neu laden.
 
 ### Manuell
 
-1. `dist/appletv-player-card.js` nach `/config/www/` kopieren
-2. Unter *Einstellungen → Dashboards → ⋮ → Ressourcen* hinzufügen:
-   - URL: `/local/appletv-player-card.js`
-   - Typ: **JavaScript-Modul**
-
-Wird die Datei über einen anderen Resource-Mechanismus geladen, genügt es, dass sie als normales JS-Modul im Dashboard landet.
+1. `dist/appletv-player-card.js` nach `/config/www/` kopieren.
+2. Unter *Einstellungen → Dashboards → ⋮ → Ressourcen* `/local/appletv-player-card.js` als JavaScript-Modul hinzufügen.
 
 ## Konfiguration
 
-Die Karte lässt sich komplett im GUI-Editor einstellen. YAML:
+YAML-Beispiel:
 
 ```yaml
 type: custom:appletv-player-card
 entity: media_player.appletv
+remote_entity: remote.appletv
 volume_entity: media_player.arc
+volume_visibility: off_idle # off, off_idle oder always
+remaining_time: true
+mute_button: true
 ticker: true
 shortcuts_states: [off, standby, idle]
 shortcuts:
@@ -53,6 +47,7 @@ shortcuts:
     source: Apple TV
   - name: Netflix
     icon: mdi:movie-open
+    image: /local/logos/netflix.svg
     source: Netflix
   - name: SWR3
     icon: mdi:radio
@@ -64,43 +59,17 @@ shortcuts:
 
 | Option | Typ | Standard | Beschreibung |
 |---|---|---|---|
-| `entity` | string | **Pflicht** | Player für Anzeige, Play/Pause, Power und Shortcuts |
-| `volume_entity` | string | – | Player für die Lautstärke. Leer = Lautstärkeleiste ausgeblendet |
-| `ticker` | bool | `true` | Laufschrift bei zu langem Text (nur bei `playing`) |
-| `shortcuts` | Liste | – | Kacheln, siehe unten |
-| `shortcuts_states` | Liste | `[off, standby, idle]` | Bei welchen Zuständen der Player-Entität die Shortcuts statt des Artworks erscheinen |
-| `shortcut_columns` | Zahl | 2 (bis 4 Einträge), sonst 3 | Spalten des Kachelrasters |
+| `entity` | string | Pflicht | Apple-TV-Player für Anzeige, Steuerung und Shortcuts |
+| `remote_entity` | entity | – | Optionale `remote`-Entität, die vor Power- und Shortcut-Aktionen eingeschaltet wird |
+| `volume_entity` | entity | – | Player für Lautstärke, Mute und Slider; leer = Lautstärkebereich ausgeblendet |
+| `volume_visibility` | string | `off_idle` | `off`: bei `off`/`standby` ausblenden; `off_idle`: zusätzlich bei `idle` ausblenden; `always`: stets anzeigen |
+| `remaining_time` | bool | `false` | Restlaufzeit rechts neben Play/Pause anzeigen |
+| `mute_button` | bool | `false` | Mute-Schaltfläche links neben Play/Pause anzeigen |
+| `ticker` | bool | `true` | Laufschrift bei zu langem Text während Wiedergabe |
+| `shortcuts` | Liste | – | Shortcut-Kacheln; `image` gibt ein eigenes Logo an, `icon` dient als Logo-/Icon-Fallback |
+| `shortcuts_states` | Liste | `[off, standby, idle]` | Zustände, in denen Shortcuts anstelle des Artworks erscheinen |
 
-### Shortcut-Einträge
-
-Pro Eintrag genügt **eine** Aktion. Gilt in dieser Reihenfolge: `service` → `source` → `media_content_id`.
-
-| Feld | Beschreibung |
-|---|---|
-| `name` | Beschriftung (Pflicht) |
-| `icon` | MDI-Icon, z. B. `mdi:radio` |
-| `image` | URL eines eigenen Logos statt Icon, z. B. `/local/logos/netflix.svg` |
-| `color` | Optionale Icon-/Textfarbe, z. B. `#e50914` |
-| `source` | App-/Quellenname → `media_player.select_source` auf `entity` |
-| `media_content_id` + `media_content_type` | → `media_player.play_media` auf `entity` (Typ Standard `music`) |
-| `service` + `service_data` | Beliebiger Service, z. B. `script.radio_swr3`. Dann wird der Apple TV **nicht** automatisch aufgeweckt |
-
-**Verhalten bei ausgeschaltetem Apple TV:** Die Karte sendet zuerst `turn_on`, wartet bis die Entität nicht mehr `off`/`standby` ist (max. ca. 20 s), gibt dem Gerät ca. 1,5 s und führt dann die Aktion aus.
-
-### Hinweise zum Apple TV
-
-- Die Quellennamen für `source` müssen exakt zu `source_list` der Entität passen. Nachsehen unter *Entwicklerwerkzeuge → Zustände → media_player.appletv → Attribute*.
-- Radiosender per `play_media` mit Stream-URL hängen davon ab, welche Streams die Apple-TV-Integration annimmt. Teste das zuerst unter *Entwicklerwerkzeuge → Aktionen*. Wenn es nicht klappt, nimm ein eigenes Script über `service`.
-- Markenlogos sind nicht enthalten (Markenrechte). Eigene Logos per `image:` einbinden.
-
-> Die Karte ist mit gemockten Home-Assistant-Daten getestet (siehe `tests/`), **nicht** an einem echten Apple TV. Das Verhalten der Integration (Quellen, Stream-URLs, Aufwachzeit) kann bei dir abweichen.
-
-## Hinweise für schwache Panels
-
-- Animiert wird nur `transform`; `will-change` ist ausschließlich während der Laufschrift gesetzt
-- Kein `backdrop-filter`, keine Transitions, keine Schatten
-- Der Lautstärke-Slider sendet nur beim Loslassen
-- Layout ohne `aspect-ratio`/`?.`/`??`, damit auch ältere WebViews klarkommen
+Die Restlaufzeit benötigt `media_duration` und `media_position` aus den Player-Attributen. Titel und Cover werden angezeigt, sofern die Apple-TV-Integration diese Metadaten bereitstellt. Bei fehlendem Cover kann der Shortcut-Eintrag der App ein `image`-Logo oder ein `icon` als Fallback liefern.
 
 ## Entwicklung & Tests
 
@@ -108,8 +77,6 @@ Pro Eintrag genügt **eine** Aktion. Gilt in dieser Reihenfolge: `service` → `
 pip install playwright && playwright install chromium
 python tests/run.py
 ```
-
-Der Test lädt die Karte in Headless-Chromium mit gestubbtem `ha-card`/`ha-icon` und Mock-`hass` und prüft u. a. Ticker, Artwork-Regeln, Shortcut-Ablauf inkl. Aufwecken und Lautstärke. Screenshots landen in `tests/out/`.
 
 ## Lizenz
 
