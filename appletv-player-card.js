@@ -2,19 +2,19 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.8.0';
+  var VERSION = '1.8.1';
   var TYPE = 'appletv-player-card';
   var EDITOR = TYPE + '-editor';
   var DEFAULT_STATES = ['off', 'standby', 'idle'];
   var ASLEEP = { off: true, standby: true, unavailable: true, idle: true };
   var APP_LAUNCHERS = {
-    'apple-tv': { label: 'Apple TV', icon: 'mdi:television-play', command: 'TV' },
-    netflix: { label: 'Netflix', icon: 'mdi:movie-open', command: 'Netflix' },
-    'prime-video': { label: 'Prime Video', icon: 'mdi:amazon', command: 'Prime Video' },
-    'apple-music': { label: 'Apple Music', icon: 'mdi:music', command: 'Music' },
-    'app-store': { label: 'App Store', icon: 'mdi:apple', command: 'App Store' },
-    arcade: { label: 'Apple Arcade', icon: 'mdi:gamepad-variant', command: 'Arcade' },
-    photos: { label: 'Photos', icon: 'mdi:image', command: 'Photos' }
+    'apple-tv': { label: 'Apple TV', icon: 'mdi:television-play', source: 'Apple TV' },
+    netflix: { label: 'Netflix', icon: 'mdi:movie-open', source: 'Netflix' },
+    'prime-video': { label: 'Prime Video', icon: 'mdi:amazon', source: 'Prime Video' },
+    'apple-music': { label: 'Apple Music', icon: 'mdi:music', source: 'Music' },
+    'app-store': { label: 'App Store', icon: 'mdi:apple', source: 'App Store' },
+    arcade: { label: 'Apple Arcade', icon: 'mdi:gamepad-variant', source: 'Arcade' },
+    photos: { label: 'Photos', icon: 'mdi:image', source: 'Photos' }
   };
   var STUB = {
     entity: 'media_player.appletv', remote_entity: '', volume_entity: 'media_player.arc',
@@ -23,7 +23,7 @@
     app_launch_3: 'prime-video', app_launch_4: '', app_launch_5: '', app_launch_6: '', custom_launchers: []
   };
 
-  // Keep the V1.3 layout and volume-slider styling unchanged.
+  // V1.3 card layout and volume slider styling retained.
   var CSS = [
     ':host{display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;container-type:size}',
     'ha-card{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(4px,1.5cqi,12px);padding:clamp(6px,3cqi,16px);overflow:hidden;background:var(--card-background-color,var(--ha-card-background,var(--secondary-background-color)))}',
@@ -34,7 +34,7 @@
     '.txt{text-align:center;flex:0 1 auto;min-width:0;max-width:100%}.asleep .txt{display:none}',
     '.mq{width:100%;overflow:hidden;white-space:nowrap}.mq.t{height:auto;min-height:20px;font-size:clamp(14px,4cqi,26px);font-weight:600;line-height:1.25;color:var(--primary-text-color)}.mq.s{height:auto;min-height:18px;font-size:clamp(11px,3cqi,18px);line-height:1.25;color:var(--secondary-text-color)}',
     '.mi{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.mi.tick{max-width:none;overflow:visible;text-overflow:clip;will-change:transform;animation:tick var(--t,10s) linear infinite alternate}@keyframes tick{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--d,0px))}}',
-    '.row{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0;max-width:100%;gap:clamp(4px,2cqi,14px)}#power{position:absolute;right:0;top:clamp(-54px,-12cqi,-34px);z-index:5}',
+    '.row{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:0;max-width:100%;gap:clamp(4px,2cqi,14px)}#power{position:absolute;right:0;top:0;z-index:5}',
     '.btn{flex:0 1 auto;width:clamp(36px,13cqb,64px);height:clamp(36px,13cqb,64px);border-radius:50%;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--secondary-background-color);color:var(--primary-text-color);-webkit-tap-highlight-color:transparent}.btn ha-icon{--mdc-icon-size:clamp(20px,7cqb,30px);pointer-events:none}',
     '.btn.big{width:clamp(42px,17cqb,84px);height:clamp(42px,17cqb,84px);background:var(--primary-color);color:var(--text-primary-color,#fff)}.btn.big ha-icon{--mdc-icon-size:clamp(24px,9cqb,42px)}.btn.on{color:var(--primary-color)}.btn.sm{width:clamp(32px,10cqb,48px);height:clamp(32px,10cqb,48px)}.btn:active{opacity:.7}.btn[disabled]{opacity:.35;pointer-events:none}',
     '.remaining{min-width:0;white-space:nowrap;font-size:clamp(11px,3cqi,16px);color:var(--secondary-text-color)}',
@@ -52,7 +52,6 @@
     getCardSize() { return 8; }
     connectedCallback() { if (this._built && !this._timer) this._timer = setInterval(() => this._update(true), 1000); if (this._built) this._update(true); }
     disconnectedCallback() { clearInterval(this._timer); this._timer = 0; clearTimeout(this._wakeTimer); }
-
     _build() {
       if (this._built) return;
       var root = this.shadowRoot;
@@ -69,26 +68,17 @@
       this._slider.onchange = () => { this._dragging = false; this._setVolume(Number(this._slider.value) / 100); };
       this._built = true;
     }
-
     _customLaunchers() { return Array.isArray(this._config.custom_launchers) ? this._config.custom_launchers.filter((item) => item && item.friendly_name) : []; }
     _resolveLauncher(value) {
       if (!value) return null;
       if (APP_LAUNCHERS[value]) return Object.assign({ kind: 'app' }, APP_LAUNCHERS[value]);
       var prefix = 'customlauncher ';
-      if (value.indexOf(prefix) === 0) {
-        var name = value.slice(prefix.length);
-        var custom = this._customLaunchers().find((item) => item.friendly_name === name);
-        if (custom) return Object.assign({ kind: 'custom' }, custom);
-      }
+      if (value.indexOf(prefix) === 0) { var custom = this._customLaunchers().find((item) => item.friendly_name === value.slice(prefix.length)); if (custom) return Object.assign({ kind: 'custom' }, custom); }
       return null;
     }
     _configuredLaunchers() {
       var configured = [];
-      for (var i = 1; i <= 6; i++) {
-        var launcher = this._resolveLauncher(this._config['app_launch_' + i]);
-        if (launcher) { launcher.slot = i; configured.push(launcher); }
-      }
-      // Preserve existing shortcut YAML cards without changing their button behavior.
+      for (var i = 1; i <= 6; i++) { var launcher = this._resolveLauncher(this._config['app_launch_' + i]); if (launcher) { launcher.slot = i; configured.push(launcher); } }
       if (!configured.length && Array.isArray(this._config.shortcuts)) return this._config.shortcuts.filter((item) => item && item.name).map((item) => Object.assign({ kind: 'legacy' }, item));
       return configured;
     }
@@ -117,26 +107,23 @@
     }
     _wakePlayer(done) {
       var id = this._config.entity, current = this._hass.states[id];
-      if (current && current.state !== 'off' && current.state !== 'standby' && current.state !== 'unavailable') return done();
+      if (current && !['off', 'standby', 'unavailable'].includes(current.state)) return done();
       this._call(id, 'turn_on'); var tries = 0;
-      var poll = () => { var state = this._hass.states[id]; if ((state && state.state !== 'off' && state.state !== 'standby' && state.state !== 'unavailable') || ++tries >= 40) this._wakeTimer = setTimeout(done, 3500); else this._wakeTimer = setTimeout(poll, 500); }; poll();
+      var poll = () => { var state = this._hass.states[id]; if ((state && !['off', 'standby', 'unavailable'].includes(state.state)) || ++tries >= 40) this._wakeTimer = setTimeout(done, 3500); else this._wakeTimer = setTimeout(poll, 500); }; poll();
     }
     _runShortcut(launcher, tile) {
       if (this._busy || !this._hass) return;
       var id = this._config.entity;
       var run = () => {
         if (launcher.kind === 'app') {
-          if (this._config.remote_entity) this._hass.callService('remote', 'send_command', { entity_id: this._config.remote_entity, command: launcher.command });
-          else this._call(id, 'select_source', { source: launcher.command });
+          // Apple TV app source selection is supported by the media_player integration;
+          // remote.send_command accepts only remote-control commands, not app names.
+          this._call(id, 'select_source', { source: launcher.source });
         } else if (launcher.kind === 'custom') {
           if (launcher.script) this._call(launcher.script, 'turn_on', launcher.data || {});
-          else if (launcher.action) {
-            var parts = String(launcher.action).split('.');
-            if (parts.length === 2) this._hass.callService(parts[0], parts[1], Object.assign({}, launcher.target || {}, launcher.data || {}));
-          }
+          else if (launcher.action) { var parts = String(launcher.action).split('.'); if (parts.length === 2) this._hass.callService(parts[0], parts[1], Object.assign({}, launcher.target || {}, launcher.data || {})); }
         } else if (launcher.service) {
-          var service = String(launcher.service).split('.');
-          if (service.length === 2) this._hass.callService(service[0], service[1], Object.assign({}, launcher.service_data));
+          var service = String(launcher.service).split('.'); if (service.length === 2) this._hass.callService(service[0], service[1], Object.assign({}, launcher.service_data));
         } else if (launcher.source && launcher.media_content_id) {
           this._call(id, 'select_source', { source: launcher.source });
           this._wakeTimer = setTimeout(() => this._call(id, 'play_media', { media_content_type: launcher.media_content_type || 'music', media_content_id: launcher.media_content_id }), 5000);
@@ -146,11 +133,7 @@
       };
       this._busy = true; tile.classList.add('busy');
       if (launcher.kind === 'custom' && (launcher.script || launcher.action)) return run();
-      this._ensureRemote(() => {
-        var state = this._hass.states[id];
-        if (!state || ['off', 'standby', 'unavailable'].indexOf(state.state) !== -1) this._wakePlayer(run);
-        else this._wakeTimer = setTimeout(run, 1500);
-      });
+      this._ensureRemote(() => { var state = this._hass.states[id]; if (!state || ['off', 'standby', 'unavailable'].includes(state.state)) this._wakePlayer(run); else this._wakeTimer = setTimeout(run, 1500); });
     }
     _onPower() { var id = this._config.entity, state = this._hass && this._hass.states[id]; this._ensureRemote(() => this._call(id, !state || ASLEEP[state.state] ? 'turn_on' : 'turn_off')); }
     _setVolume(value) { this._call(this._config.volume_entity, 'volume_set', { volume_level: Math.round(Math.max(0, Math.min(1, value)) * 100) / 100 }); }
@@ -229,10 +212,7 @@
         script: { label: 'Script-Entität (optional)', selector: { entity: { domain: 'script' } } }, action: { label: 'Home-Assistant-Aktion (z. B. media_player.play_media)', selector: { text: {} } }, target: { label: 'Ziel', selector: { object: {} } }, data: { label: 'Daten', selector: { object: {} } }
       } } } });
       var customs = Array.isArray(this._config.custom_launchers) ? this._config.custom_launchers.filter((item) => item && item.friendly_name) : [];
-      for (var slot = 1; slot <= 6; slot++) {
-        var options = APP_OPTIONS.concat(customs.map((item) => ({ value: 'customlauncher ' + item.friendly_name, label: 'Custom: ' + item.friendly_name })));
-        schema.push({ name: 'app_launch_' + slot, selector: { select: { options: options } } });
-      }
+      for (var slot = 1; slot <= 6; slot++) { var options = APP_OPTIONS.concat(customs.map((item) => ({ value: 'customlauncher ' + item.friendly_name, label: 'Custom: ' + item.friendly_name }))); schema.push({ name: 'app_launch_' + slot, selector: { select: { options: options } } }); }
       var form = document.createElement('ha-form'); form.schema = schema;
       form.data = Object.assign({ ticker: true, remaining_time: true, volume_visibility: 'off_idle', mute_button: false, shortcuts_states: DEFAULT_STATES.slice() }, this._config);
       form.hass = this._hass;
