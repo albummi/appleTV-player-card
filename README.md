@@ -1,40 +1,21 @@
 # AppleTV Player Card
 
-Schlanke Lovelace-Karte für Apple TV und Home Assistant.
+Home Assistant Lovelace card for Apple TV.
 
-## Konfiguration
+## Configuration
 
 ```yaml
 type: custom:appletv-player-card
 entity: media_player.appletv
 remote_entity: remote.appletv
 volume_entity: media_player.arc
-volume_visibility: off_idle
 remaining_time: true
-mute_button: true
-ticker: true
-shortcuts_states: [off, standby, idle]
 shortcuts:
-  - name: Apple TV
+  - name: Apple TV+
     icon: mdi:television-play
-    source: Apple TV
-  - name: Netflix
-    icon: mdi:movie-open
-    source: Netflix
-  - name: SWR3
-    icon: mdi:radio
-    source: SWR3
-    media_content_type: music
-    media_content_id: https://example.com/swr3.mp3
+    app_id: com.apple.TVWatchList
 ```
 
-## Verhalten
+Shortcut app selection uses `app_id` when set, otherwise `source`. Set `app_id` to the exact app identifier/source accepted by the Apple TV integration. For a stream shortcut, set `media_content_type` and `media_content_id`; when both app and media are configured, the card selects the app and then sends `play_media` after a short delay.
 
-- Die Remote wird vor Power- und Shortcut-Aktionen eingeschaltet.
-- `idle` wird beim Start einer App als aufwachpflichtiger Zustand behandelt.
-- Pausierte Wiedergabe behält Play/Pause sichtbar und nutzt das Play-Symbol zum Fortsetzen.
-- Restlaufzeit wird aus `media_duration` und `media_position` beziehungsweise dem aktualisierten Positionszeitpunkt berechnet.
-- Der Power-Button steht oben rechts.
-- Wenn der Fernseher aus ist, wird der Untertitel ausgeblendet.
-- Bei `idle` wird `app_name`/`app_id`/`source` angezeigt, andernfalls `Leerlauf`.
-- Für Verbindungsprobleme bei Medienstreams kann zusätzlich `source` gesetzt werden. Die Karte öffnet zuerst die App und startet anschließend das Medium.
+The Play/Pause controls remain available while an app reports `idle` if media/app attributes are still present. Remaining time supports numeric seconds and `HH:MM:SS`/`MM:SS` duration attributes, and uses position zero if the integration omits the current position. The power control is anchored at the card's upper-right corner.
