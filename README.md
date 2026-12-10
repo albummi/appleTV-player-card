@@ -1,6 +1,10 @@
 # AppleTV Player Card
 
-Home Assistant Lovelace card for Apple TV.
+Apple TV media player card for Home Assistant.
+
+## Installation
+
+In Home Assistant, add `/local/appletv-player-card.js` as a JavaScript module resource. HACS entry point: `appletv-player-card.js`.
 
 ## Configuration
 
@@ -9,13 +13,19 @@ type: custom:appletv-player-card
 entity: media_player.appletv
 remote_entity: remote.appletv
 volume_entity: media_player.arc
+volume_visibility: off_idle
 remaining_time: true
+mute_button: false
+ticker: true
+shortcuts_states: [off, standby, idle]
 shortcuts:
   - name: Apple TV+
     icon: mdi:television-play
     app_id: com.apple.TVWatchList
+    source: Apple TV
+  - name: Netflix
+    icon: mdi:movie-open
+    source: Netflix
 ```
 
-Shortcut app selection uses `app_id` when set, otherwise `source`. Set `app_id` to the exact app identifier/source accepted by the Apple TV integration. For a stream shortcut, set `media_content_type` and `media_content_id`; when both app and media are configured, the card selects the app and then sends `play_media` after a short delay.
-
-The Play/Pause controls remain available while an app reports `idle` if media/app attributes are still present. Remaining time supports numeric seconds and `HH:MM:SS`/`MM:SS` duration attributes, and uses position zero if the integration omits the current position. The power control is anchored at the card's upper-right corner.
+Use `app_id` for the exact Apple TV app identifier and `source` as fallback. The power control is always shown at the top-right. An idle state with media/app attributes remains interactive and is not replaced by shortcut tiles. Remaining time is calculated from duration and position attributes.
