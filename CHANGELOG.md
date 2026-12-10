@@ -1,19 +1,9 @@
 # Changelog
 
+## 1.6.0
+- Keep Netflix playback controls visible when the Apple TV integration reports `idle`.
+- Show remaining time in compact cards and default it to enabled unless explicitly disabled; refresh the displayed countdown every second.
+- Accept missing position as zero and additional duration/position attributes for remaining-time calculation.
+
 ## 1.5.0
-- Netflix-Pause bleibt auch dann als Pause erkannt, wenn die Integration den Zustand fälschlich als `idle` meldet.
-- Apple-TV-Shortcut startet die TV-App über `media_player.play_media` mit der App-Bundle-ID `com.apple.TV`.
-- Power-Schaltfläche dauerhaft oben rechts eingeblendet.
-- Restlaufzeit unterstützt zusätzliche Attribute und läuft im Pause-Zustand nicht weiter.
-
-## Unreleased
-- Responsive HACS entry point and compact grid sizing.
-
-## 1.2.0
-- Card sizing follows available grid dimensions.
-
-## 1.1.0
-- Shortcuts, wake-up flow and GUI editor.
-
-## 1.0.0
-- Initial player card version.
+- Netflix idle handling, Apple TV app shortcut, power control placement, and remaining-time improvements.
