@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   hacs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: hacs/action@main
@@ -12,7 +12,7 @@ jobs:
           category: plugin
           comment: 'false'
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -39,7 +39,7 @@ jobs:
             artifacts/screenshots/*.png
           if-no-files-found: error
   performance:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
