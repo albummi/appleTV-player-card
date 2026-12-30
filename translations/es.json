@@ -123,5 +123,8 @@
   "keyboard_focus_required": "Abre primero un campo de texto en Apple TV.",
   "keyboard_ready": "El texto se envía al elegir una acción.",
   "keyboard_sensor": "Sensor de foco del teclado",
-  "keyboard_config_entry_id": "ID de configuración Apple TV"
+  "keyboard_config_entry_id": "ID de configuración Apple TV",
+  "remote_size": "Tamaño del mando",
+  "option_small": "Compacto",
+  "option_full": "Completo"
 }
