@@ -32,8 +32,8 @@
   function boundedSet(map,k,v){if(map.size>=64)map.delete(map.keys().next().value);map.set(k,v);}
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   var CSS = ['@media(prefers-reduced-motion:reduce){.mi.tick{animation:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}}',
-    ':host{display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;container-type:size}',
-    'ha-card{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(4px,1.5cqi,12px);padding:clamp(6px,3cqi,16px);overflow:hidden;background:var(--card-background-color,var(--ha-card-background,var(--secondary-background-color)))}',
+    ':host{display:block;width:100%;height:100%;min-width:0;min-height:var(--appletv-min-height,260px);overflow:hidden;container-type:size}',
+    'ha-card{position:relative;width:100%;height:100%;min-height:var(--appletv-min-height,260px);box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(4px,1.5cqi,12px);padding:clamp(6px,3cqi,16px);overflow:hidden;background:var(--card-background-color,var(--ha-card-background,var(--secondary-background-color)))}',
     '.art{flex:1 1 0;min-width:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}',
     '.art img.cover{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px}',
     '.art ha-icon.logo{--mdc-icon-size:clamp(64px,35cqb,180px);color:var(--primary-color)}',
@@ -119,7 +119,7 @@
       var configured = [];
       for (var i = 1; i <= 6; i++) { var launcher = this._resolveLauncher(this._config['app_launch_' + i]); if (launcher) { launcher.slot = i; configured.push(launcher); } }
       if (!configured.length && Array.isArray(this._config.shortcuts)) return this._config.shortcuts.filter((item) => item && item.name).map((item) => Object.assign({ kind: 'legacy' }, item));
-      if(this._config.auto_apps){const list=this._hass?.states[this._config.entity]?.attributes?.source_list||[];for(const source of list){if(typeof source==='string'&&!configured.some(x=>x.source?.toLowerCase()===source.toLowerCase()))configured.push({kind:'app',label:source,source,icon:'mdi:apps'});if(configured.length>=24)break;}}return configured;
+      if(this._config.auto_apps){const sources=this._hass?.states[this._config.entity]?.attributes?.source_list;const list=Array.isArray(sources)?sources:[];for(const source of list){if(typeof source==='string'&&!configured.some(x=>x.source?.toLowerCase()===source.toLowerCase()))configured.push({kind:'app',label:source,source,icon:'mdi:apps'});if(configured.length>=24)break;}}return configured;
     }
     _buildTiles() {
       var grid = this._grid; while (grid.firstChild) grid.removeChild(grid.firstChild);
@@ -211,7 +211,7 @@
     _haptic(){if(this._config.haptic_feedback&&!this._config.editor_preview)navigator.vibrate?.(10);},
     _powerRequest(){if(this._config.editor_preview)return;const state=this._hass?.states[this._config.entity]?.state;if(this._config.power_confirm&&!['off','standby','unknown','unavailable'].includes(state)){if(!window.confirm(tr(this._hass,'confirm_power')))return;}this._haptic();return this._onPower();},
     _appImage(name){if(!name)return '';const logos=this._config.app_logos||{};const k=Object.keys(logos).find(k=>k.toLowerCase()===String(name).toLowerCase());return k&&typeof logos[k]==='string'?logos[k]:'';},
-    _syncSources(){if(!this._config.auto_apps)return;const list=this._hass?.states[this._config.entity]?.attributes?.source_list;if(list===this._sourceRef&&this._sourceKey!==null)return;this._sourceRef=list;const key=JSON.stringify(list||[]);if(key!==this._sourceKey){this._sourceKey=key;this._buildTiles();this._last={};}},
+    _syncSources(){if(!this._config.auto_apps)return;const raw=this._hass?.states[this._config.entity]?.attributes?.source_list;const list=Array.isArray(raw)?raw:undefined;if(list===this._sourceRef&&this._sourceKey!==null)return;this._sourceRef=list;const key=JSON.stringify(list||[]);if(key!==this._sourceKey){this._sourceKey=key;this._buildTiles();this._last={};}},
     _enhance(){const root=this.shadowRoot;const btn=(id,icon,label,fn)=>{const b=document.createElement('button');b.id=id;b.className='btn sm';b.setAttribute('aria-label',label);const i=document.createElement('ha-icon');i.setAttribute('icon',icon);b.append(i);b.onclick=fn;return b;};
       const seek=document.createElement('div');seek.className='seek';seek.id='seek';const range=document.createElement('input');range.type='range';range.min='0';range.max='100';range.step='0.1';range.setAttribute('aria-label','Playback position');seek.append(range);this._card.insertBefore(seek,this._card.querySelector('.row'));this._seek=seek;this._seekRange=range;range.oninput=()=>{this._seekDragging=true;};range.onchange=()=>{this._seekDragging=false;const e=this._hass?.states[this._config.entity];const p=this._position(e);if(p)this._seekTo(p.duration*Number(range.value)/100);};range.onpointercancel=()=>{this._seekDragging=false;};
       this._back=btn('back','mdi:rewind-10','Back',()=>this._jump(-1));this._forward=btn('forward','mdi:fast-forward-30','Forward',()=>this._jump(1));this._pp.before(this._back);this._pp.after(this._forward);
@@ -263,7 +263,7 @@
     setConfig(config){this._config={...config};this._render();}
     set hass(hass){const langChanged=language(this._hass)!==language(hass);this._hass=hass;if(!this._groups||langChanged)this._render();else{for(const form of this._groups.values())form.hass=hass;this._refreshApps();this._refreshPreview();}}
     _label(name){return tr(this._hass,name.startsWith('app_launch_')?'app_launch':name)+(name.startsWith('app_launch_')?' '+name.split('_').at(-1):'');}
-    _schema(){const c=this._config||{};const options=[...APP_OPTIONS,...(this._hass?.states[c.entity]?.attributes?.source_list||[]).filter(x=>typeof x==='string').map(x=>({value:'source:'+x,label:x})),...(Array.isArray(c.custom_launchers)?c.custom_launchers:[]).filter(x=>x?.friendly_name).map(x=>({value:'customlauncher '+x.friendly_name,label:x.friendly_name}))];for(let i=1;i<=6;i++){const value=c['app_launch_'+i];if(value&&!options.some(x=>x.value===value))options.push({value,label:value});}
+    _schema(){const c=this._config||{};const options=[...APP_OPTIONS,...(Array.isArray(this._hass?.states[c.entity]?.attributes?.source_list)?this._hass.states[c.entity].attributes.source_list:[]).filter(x=>typeof x==='string').map(x=>({value:'source:'+x,label:x})),...(Array.isArray(c.custom_launchers)?c.custom_launchers:[]).filter(x=>x?.friendly_name).map(x=>({value:'customlauncher '+x.friendly_name,label:x.friendly_name}))];for(let i=1;i<=6;i++){const value=c['app_launch_'+i];if(value&&!options.some(x=>x.value===value))options.push({value,label:value});}
       const custom={name:'custom_launchers',selector:{object:{multiple:true,label_field:'friendly_name',fields:{friendly_name:{selector:{text:{}}},label:{selector:{text:{}}},icon:{selector:{icon:{}}},image_path:{selector:{text:{}}},script:{selector:{entity:{domain:'script'}}},action:{selector:{text:{}}},target:{selector:{object:{}}},data:{selector:{object:{}}}}}}};
       return {
         general:[SCHEMA[0],SCHEMA[1],bool('auto_discover'),bool('power_confirm'),bool('show_power')],

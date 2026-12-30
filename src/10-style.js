@@ -1,6 +1,6 @@
   var CSS = ['@media(prefers-reduced-motion:reduce){.mi.tick{animation:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}}',
-    ':host{display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;container-type:size}',
-    'ha-card{position:relative;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(4px,1.5cqi,12px);padding:clamp(6px,3cqi,16px);overflow:hidden;background:var(--card-background-color,var(--ha-card-background,var(--secondary-background-color)))}',
+    ':host{display:block;width:100%;height:100%;min-width:0;min-height:var(--appletv-min-height,260px);overflow:hidden;container-type:size}',
+    'ha-card{position:relative;width:100%;height:100%;min-height:var(--appletv-min-height,260px);box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(4px,1.5cqi,12px);padding:clamp(6px,3cqi,16px);overflow:hidden;background:var(--card-background-color,var(--ha-card-background,var(--secondary-background-color)))}',
     '.art{flex:1 1 0;min-width:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}',
     '.art img.cover{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px}',
     '.art ha-icon.logo{--mdc-icon-size:clamp(64px,35cqb,180px);color:var(--primary-color)}',

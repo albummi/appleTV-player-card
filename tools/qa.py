@@ -39,6 +39,12 @@ def tests(browser,url):
         page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{})")
         assert not c.locator("#vol").is_visible()
         assert page.evaluate("(()=>{try{card.setConfig({});return false}catch(e){return true}})()")
+        # Intrinsic Lovelace card layout: no harness-provided fixed height.
+        page.evaluate("""() => {card.style.setProperty('height','auto','important');card.setConfig({...config,auto_apps:true,show_remote:true,show_progress:true,auto_accent:true,volume_entities:[],shortcut_columns:2});setState('off',{source_list:null});}""")
+        assert c.bounding_box()["height"]>=250
+        assert c.locator("#power").is_visible()
+        assert c.locator(".tile").first.is_visible()
+        page.evaluate("card.style.removeProperty('height')")
         # Power service contract, independent of idle shortcut display.
         page.evaluate("card.setConfig(config)")
         for state,service in (("idle","turn_off"),("playing","turn_off"),("paused","turn_off"),("off","turn_on"),("standby","turn_on")):
@@ -70,7 +76,7 @@ def tests(browser,url):
         page.evaluate("""() => {const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;window.editor=e;const panel=document.createElement('div');panel.id='scroll-panel';panel.style.cssText='height:140px;overflow:auto';panel.append(e);document.body.append(panel);window.originalForm=e.querySelector('ha-form');}""")
         inp=page.locator("ha-form input").first
         inp.focus()
-        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
+        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.style.setProperty('display','block');p.style.setProperty('height','140px');editor.style.minHeight='600px';p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
         assert page.evaluate("editor.querySelector('ha-form')===originalForm")
         assert inp.evaluate("(el)=>document.activeElement===el")
         assert page.evaluate("scrollBefore>0 && document.querySelector('#scroll-panel').scrollTop===scrollBefore")
