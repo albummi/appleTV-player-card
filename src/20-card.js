@@ -51,8 +51,9 @@
         var label = launcher.kind === 'custom' ? (launcher.label || launcher.friendly_name) : launcher.label || launcher.name;
         tile.setAttribute('aria-label', label);
         var imagePath = this._appImage(launcher.source||label)||launcher.image_path||launcher.image||(this._config.app_button_style!=='icon'&&this._config.app_button_style!=='text'?(appBadge(launcher.source)||appBadge(label)):'');
-        if (imagePath) { var image = document.createElement('img'); image.src = imagePath; image.alt = ''; image.onerror=()=>{image.remove();const icon=document.createElement('ha-icon');icon.setAttribute('icon',launcher.icon||'mdi:apps');tile.prepend(icon);};tile.appendChild(image); }
-        else { var icon = document.createElement('ha-icon'); icon.setAttribute('icon', launcher.icon || 'mdi:play-circle-outline'); tile.appendChild(icon); }
+        const visual=document.createElement('div');visual.className='app-visual';tile.appendChild(visual);
+        if (imagePath) { var image = document.createElement('img'); image.src = imagePath; image.alt = ''; image.onerror=()=>{image.remove();const icon=document.createElement('ha-icon');icon.setAttribute('icon',launcher.icon||'mdi:apps');visual.appendChild(icon);};visual.appendChild(image); }
+        else { var icon = document.createElement('ha-icon'); icon.setAttribute('icon', launcher.icon || 'mdi:play-circle-outline'); visual.appendChild(icon); }
         var caption = document.createElement('span'); caption.textContent = label; tile.appendChild(caption);
         tile.addEventListener('click', () => {this._haptic();if(!this._config.editor_preview)this._runShortcut(launcher, tile);}); grid.appendChild(tile);
       });
