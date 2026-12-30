@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.9.3-dev';
+  var VERSION = '1.9.4-dev';
   const I18N = /*__I18N__*/ {};
   function language(h){const l=String(h?.language||'en').slice(0,2);return I18N[l]?l:'en';}
   function tr(h,key){return I18N[language(h)]?.[key]||I18N.en?.[key]||key;}
