@@ -2,6 +2,8 @@
 
 A lightweight Home Assistant dashboard card for Apple TV playback and app shortcuts, with optional remote wake and independent volume control (for example Sonos).
 
+![Illustrated card preview (not a device screenshot)](docs/marketing/card-preview.svg)
+
 ## Features
 - Artwork, metadata, play/pause, power and remaining time
 - Volume slider, +/- and optional mute
@@ -26,5 +28,8 @@ mute_button: true
 
 Built-in app launchers use media_player.select_source; available names depend on your device. Mock browser tests are not live Apple TV validation. Screenshot artifacts are produced by CI; no real-device images are claimed.
 
+## Troubleshooting
+Idle is powered on: the power button sends turn_off. Off and standby send turn_on; unknown/unavailable disable power. Artwork falls back to known app icons (including app IDs) and a generic media icon, even without configured shortcuts. UI language follows Home Assistant (DE/EN/IT/ES, English fallback). The separate volume entity must support volume_set/mute. See [manual](docs/manual.md) for all settings and [changelog](CHANGELOG.md) for changes.
+
 ## Development
-Install Python dependencies from tools/requirements.txt and Playwright Chromium/WebKit. Run python tools/build.py, node --check appletv-player-card.js, python tools/qa.py test, python tools/qa.py bench, python tools/qa.py screenshots, python tools/build_docs.py. Root JS is the installable source; dist is a synchronized copy.
+Install Python dependencies from tools/requirements.txt and Playwright Chromium/WebKit. Run python tools/build.py, node --check appletv-player-card.js, python tools/qa.py test, python tools/qa.py bench, python tools/qa.py screenshots, python tools/build_docs.py. Edit ordered src/*.js and translations/*.json; the build generates both installable files. Run python tools/performance_compare.py after fetching full Git history for paired 1.8.1 comparisons. CI artifacts contain real mock-render screenshots and the searchable HTML manual.
