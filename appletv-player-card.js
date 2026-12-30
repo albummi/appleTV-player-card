@@ -3,6 +3,9 @@
   'use strict';
 
   var VERSION = '1.8.2-dev';
+  const I18N = {"en":{"power":"Power","play_pause":"Play/Pause","mute":"Mute","volume_down":"Volume down","volume_up":"Volume up","volume":"Volume","idle":"Idle","on":"On","buffering":"Buffering","wake_timeout":"Device did not wake","source_missing":"Source unavailable: ","invalid_action":"Invalid action","entity_required":"Please specify entity.","hide_off":"Hide when TV is off","hide_idle":"Hide when off or idle","always":"Always visible","off":"Off","standby":"Standby","disabled":"— Disabled —","name":"Name","button_text":"Button text","icon":"Icon","image_url":"Image URL","script":"Script entity (optional)","action":"Home Assistant action (e.g. media_player.play_media)","target":"Target","data":"Data","custom":"Custom: ","card_name":"Apple TV Player Card","entity":"Media player","remote_entity":"Remote","volume_entity":"Volume player","volume_visibility":"Volume visibility","ticker":"Scrolling text","remaining_time":"Remaining time","mute_button":"Mute button","shortcuts_states":"Shortcut states","custom_launchers":"Custom launchers","app_launch":"App slot"},"de":{"power":"Ein/Aus","play_pause":"Wiedergabe/Pause","mute":"Stummschalten","volume_down":"Leiser","volume_up":"Lauter","volume":"Lautstärke","idle":"Leerlauf","on":"An","buffering":"Lädt","wake_timeout":"Gerät nicht bereit","source_missing":"Quelle nicht verfügbar: ","invalid_action":"Ungültige Aktion","entity_required":"Bitte entity angeben.","hide_off":"Bei TV aus ausblenden","hide_idle":"Bei TV aus oder Leerlauf ausblenden","always":"Immer sichtbar","off":"Aus","standby":"Standby","disabled":"— Deaktiviert —","name":"Name","button_text":"Button-Text","icon":"Icon","image_url":"Bild-URL","script":"Script-Entität (optional)","action":"Home-Assistant-Aktion (z. B. media_player.play_media)","target":"Ziel","data":"Daten","custom":"Eigene: ","card_name":"Apple-TV-Player-Karte","entity":"Mediaplayer","remote_entity":"Fernbedienung","volume_entity":"Lautstärke-Entität","volume_visibility":"Lautstärke-Sichtbarkeit","ticker":"Laufschrift","remaining_time":"Restlaufzeit","mute_button":"Stummtaste","shortcuts_states":"Shortcut-Zustände","custom_launchers":"Eigene Shortcuts","app_launch":"App-Platz"},"it":{"power":"Accensione","play_pause":"Riproduci/Pausa","mute":"Silenzia","volume_down":"Abbassa volume","volume_up":"Alza volume","volume":"Volume","idle":"Inattivo","on":"Acceso","buffering":"Caricamento","wake_timeout":"Dispositivo non pronto","source_missing":"Sorgente non disponibile: ","invalid_action":"Azione non valida","entity_required":"Specificare entity.","hide_off":"Nascondi a TV spenta","hide_idle":"Nascondi se spento o inattivo","always":"Sempre visibile","off":"Spento","standby":"Standby","disabled":"— Disattivato —","name":"Nome","button_text":"Testo pulsante","icon":"Icona","image_url":"URL immagine","script":"Script (opzionale)","action":"Azione Home Assistant (es. media_player.play_media)","target":"Destinazione","data":"Dati","custom":"Personalizzato: ","card_name":"Scheda Apple TV Player","entity":"Lettore multimediale","remote_entity":"Telecomando","volume_entity":"Lettore volume","volume_visibility":"Visibilità volume","ticker":"Testo scorrevole","remaining_time":"Tempo residuo","mute_button":"Pulsante silenzioso","shortcuts_states":"Stati scorciatoie","custom_launchers":"Scorciatoie personalizzate","app_launch":"Slot app"},"es":{"power":"Encendido","play_pause":"Reproducir/Pausa","mute":"Silenciar","volume_down":"Bajar volumen","volume_up":"Subir volumen","volume":"Volumen","idle":"Inactivo","on":"Encendido","buffering":"Cargando","wake_timeout":"Dispositivo no disponible","source_missing":"Fuente no disponible: ","invalid_action":"Acción no válida","entity_required":"Indique entity.","hide_off":"Ocultar con TV apagado","hide_idle":"Ocultar apagado o inactivo","always":"Siempre visible","off":"Apagado","standby":"Espera","disabled":"— Desactivado —","name":"Nombre","button_text":"Texto del botón","icon":"Icono","image_url":"URL de imagen","script":"Script (opcional)","action":"Acción Home Assistant (p. ej. media_player.play_media)","target":"Destino","data":"Datos","custom":"Personalizado: ","card_name":"Tarjeta Apple TV Player","entity":"Reproductor","remote_entity":"Mando remoto","volume_entity":"Reproductor de volumen","volume_visibility":"Visibilidad del volumen","ticker":"Texto desplazable","remaining_time":"Tiempo restante","mute_button":"Botón silenciar","shortcuts_states":"Estados de accesos","custom_launchers":"Accesos personalizados","app_launch":"Ranura de aplicación"}};
+  function language(h){const l=String(h?.language||'en').slice(0,2);return I18N[l]?l:'en';}
+  function tr(h,key){return I18N[language(h)]?.[key]||I18N.en?.[key]||key;}
   var TYPE = 'appletv-player-card';
   var EDITOR = TYPE + '-editor';
   var DEFAULT_STATES = ['off', 'standby', 'idle'];
@@ -47,13 +50,14 @@
     static getConfigElement() { return document.createElement(EDITOR); }
     static getStubConfig() { return JSON.parse(JSON.stringify(STUB)); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._built = false; this._dragging = false; this._busy = false; this._last = {}; this._tickKey = {}; this._timer = 0; this._generation=0; }
-    setConfig(config) { if (!config || !config.entity) throw new Error('Bitte "entity" angeben.'); this._cancel(); this._config = Object.assign({}, config); this._build(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
-    set hass(hass) { this._hass = hass; if (this._built) this._update(false); }
+    setConfig(config) { if (!config || !config.entity) throw new Error(tr(this._hass,'entity_required')); this._cancel(); this._config = Object.assign({}, config); this._build(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
+    set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass = hass; if (this._built) {this._labels();this._update(changed);} }
     getCardSize() { return 8; }
     _startTimer(){if(!this._timer)this._timer=setInterval(()=>{const e=this._hass?.states[this._config.entity];if(!document.hidden&&e?.state==='playing')this._updateRemaining(e.attributes||{},e.state,true);},1000);}
     connectedCallback(){if(this._built){this._startTimer();this._update(true);}if(typeof ResizeObserver!=='undefined'){this._resize=new ResizeObserver(()=>{this._tickKey={};if(this._built)this._update(true);});this._resize.observe(this);}}
     disconnectedCallback(){clearInterval(this._timer);this._timer=0;this._cancel();this._resize?.disconnect();this._dragging=false;}
     _cancel(){this._generation++;this._busy=false;this._grid?.querySelectorAll('.busy').forEach(t=>t.classList.remove('busy'));}
+    _labels(){const l=language(this._hass);if(this._labelLang===l)return;this._labelLang=l;for(const [id,k] of Object.entries({power:'power',pp:'play_pause',mute:'mute',vm:'volume_down',vp:'volume_up',slider:'volume'}))this['_'+id].setAttribute('aria-label',tr(this._hass,k));}
     _error(e){this.dispatchEvent(new CustomEvent('hass-notification',{detail:{message:String(e?.message||e)},bubbles:true,composed:true}));}
     _build() {
       if (this._built) return;
@@ -69,7 +73,7 @@
       this._vm.onclick = () => this._nudge(-0.03); this._vp.onclick = () => this._nudge(0.03);
       this._slider.oninput = () => { this._dragging = true; this._lbl.textContent = this._slider.value + ' %'; };
       this._slider.onchange = () => { this._dragging = false; this._setVolume(Number(this._slider.value) / 100); };
-      this._art.onerror=()=>{this._failedArt=this._artUrl;this._update(true);};this._slider.setAttribute('aria-label','Volume');this._slider.addEventListener('pointercancel',()=>{this._dragging=false;this._update(true);});this._built = true;
+      this._art.onerror=()=>{this._failedArt=this._artUrl;this._update(true);};this._slider.setAttribute('aria-label','Volume');this._slider.addEventListener('pointercancel',()=>{this._dragging=false;this._update(true);});this._built = true;this._labels();
     }
     _customLaunchers() { return Array.isArray(this._config.custom_launchers) ? this._config.custom_launchers.filter((item) => item && item.friendly_name) : []; }
     _resolveLauncher(value) {
@@ -104,14 +108,14 @@
     _service(domain,service,data){try{return Promise.resolve(this._hass.callService(domain,service,data));}catch(e){return Promise.reject(e);}}
     _call(id,service,extra){if(!this._hass||!id)return Promise.resolve();return this._service(this._domain(id),service,{entity_id:id,...extra}).catch(e=>this._error(e));}
     _delay(ms,token){return new Promise(resolve=>setTimeout(()=>resolve(token===this._generation&&this.isConnected),ms));}
-    async _wake(id,token){if(!id)return true;const awake=()=>{const e=this._hass.states[id];return e&&!['off','standby','unknown','unavailable'].includes(e.state);};if(awake())return true;await this._service(this._domain(id),'turn_on',{entity_id:id});for(let i=0;i<40;i++){if(token!==this._generation)return false;if(awake())return true;if(!await this._delay(250,token))return false;}throw Error('Device did not wake');}
+    async _wake(id,token){if(!id)return true;const awake=()=>{const e=this._hass.states[id];return e&&!['off','standby','unknown','unavailable'].includes(e.state);};if(awake())return true;await this._service(this._domain(id),'turn_on',{entity_id:id});for(let i=0;i<40;i++){if(token!==this._generation)return false;if(awake())return true;if(!await this._delay(250,token))return false;}throw Error(tr(this._hass,'wake_timeout'));}
     async _runShortcut(launcher,tile){
       if(this._busy||!this._hass)return;const token=++this._generation,id=this._config.entity;this._busy=true;tile.classList.add('busy');const call=(service,data)=>this._service(this._domain(id),service,{entity_id:id,...data});
       try{
         if(launcher.kind==='custom'&&launcher.script)await this._service('script','turn_on',{entity_id:launcher.script,...launcher.data});
-        else if(launcher.kind==='custom'&&launcher.action){const [domain,service]=launcher.action.split('.');if(!domain||!service)throw Error('Invalid action');await this._service(domain,service,{...launcher.target,...launcher.data});}
+        else if(launcher.kind==='custom'&&launcher.action){const [domain,service]=launcher.action.split('.');if(!domain||!service)throw Error(tr(this._hass,'invalid_action'));await this._service(domain,service,{...launcher.target,...launcher.data});}
         else {if(!await this._wake(this._config.remote_entity,token)||!await this._wake(id,token)||token!==this._generation)return;
-          if(launcher.kind==='app'){const list=this._hass.states[id]?.attributes?.source_list;const source=Array.isArray(list)&&list.length?list.find(x=>String(x).toLowerCase()===launcher.source.toLowerCase()):launcher.source;if(!source)throw Error('Source unavailable: '+launcher.source);await call('select_source',{source});}
+          if(launcher.kind==='app'){const list=this._hass.states[id]?.attributes?.source_list;const source=Array.isArray(list)&&list.length?list.find(x=>String(x).toLowerCase()===launcher.source.toLowerCase()):launcher.source;if(!source)throw Error(tr(this._hass,'source_missing')+launcher.source);await call('select_source',{source});}
           else if(launcher.service){const [domain,service]=launcher.service.split('.');await this._service(domain,service,launcher.service_data||{});}
           else{if(launcher.source)await call('select_source',{source:launcher.source});if(launcher.media_content_id){if(launcher.source&&!await this._delay(5000,token))return;await call('play_media',{media_content_type:launcher.media_content_type||(launcher.source?'music':'app'),media_content_id:launcher.media_content_id});}}
         }
@@ -146,8 +150,8 @@
       this._card.classList.toggle('sc', shortcutsMode); this._grid.hidden = !shortcutsMode;
       var title = '', subtitle = '';
       if (active) { title = attributes.media_title || attributes.media_series_title || app || attributes.friendly_name || config.entity; var secondary = attributes.media_artist || attributes.media_series_title || attributes.media_album_name; if (secondary && secondary !== title) subtitle = secondary; if (app && app !== title) subtitle += (subtitle ? ' · ' : '') + app; }
-      else if (rawState === 'idle') title = app || 'Leerlauf';
-      else if (!asleep) { title = attributes.friendly_name || config.entity; subtitle = rawState === 'on' ? 'An' : rawState === 'buffering' ? 'Lädt' : rawState; }
+      else if (rawState === 'idle') title = app || tr(this._hass,'idle');
+      else if (!asleep) { title = attributes.friendly_name || config.entity; subtitle = rawState === 'on' ? tr(this._hass,'on') : rawState === 'buffering' ? tr(this._hass,'buffering') : rawState; }
       this._setText(this._title, asleep ? '' : title, rawState === 'playing' && config.ticker !== false, 'title');
       this._setText(this._sub, asleep ? '' : subtitle, rawState === 'playing' && config.ticker !== false, 'subtitle');
       var picture = active && attributes.entity_picture ? (typeof hass.hassUrl === 'function' ? hass.hassUrl(attributes.entity_picture) : attributes.entity_picture) : '';
@@ -181,7 +185,7 @@
   var APP_OPTIONS = [{ value: '', label: '— Deaktiviert —' }].concat(Object.keys(APP_LAUNCHERS).map((key) => ({ value: key, label: APP_LAUNCHERS[key].label })));
   class AppleTvPlayerCardEditor extends HTMLElement {
     setConfig(config) { this._config = Object.assign({}, config); this._render(); }
-    set hass(hass) { this._hass = hass; if (this._form) this._form.hass = hass; else this._render(); }
+    set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass=hass;if(this._form&&!changed)this._form.hass=hass;else this._render(); }
     _render() {
       if (!this._config) return;
       
@@ -191,8 +195,8 @@
         script: { label: 'Script-Entität (optional)', selector: { entity: { domain: 'script' } } }, action: { label: 'Home-Assistant-Aktion (z. B. media_player.play_media)', selector: { text: {} } }, target: { label: 'Ziel', selector: { object: {} } }, data: { label: 'Daten', selector: { object: {} } }
       } } } });
       var customs = Array.isArray(this._config.custom_launchers) ? this._config.custom_launchers.filter((item) => item && item.friendly_name) : [];
-      for (var slot = 1; slot <= 6; slot++) { var options = APP_OPTIONS.concat(customs.map((item) => ({ value: 'customlauncher ' + item.friendly_name, label: 'Custom: ' + item.friendly_name }))); schema.push({ name: 'app_launch_' + slot, selector: { select: { options: options } } }); }
-      var form = this._form || document.createElement('ha-form'); form.schema = schema;
+      for (var slot = 1; slot <= 6; slot++) { var options = APP_OPTIONS.concat(customs.map((item) => ({ value: 'customlauncher ' + item.friendly_name, label: tr(this._hass,'custom') + item.friendly_name }))); schema.push({ name: 'app_launch_' + slot, selector: { select: { options: options } } }); }
+      var form = this._form || document.createElement('ha-form'); const labels={"Power":"power","Play/Pause":"play_pause","Stummschalten":"mute","Leiser":"volume_down","Lauter":"volume_up","Volume":"volume","Leerlauf":"idle","An":"on","Lädt":"buffering","Device did not wake":"wake_timeout","Source unavailable: ":"source_missing","Invalid action":"invalid_action","Bitte \"entity\" angeben.":"entity_required","Bei TV aus ausblenden":"hide_off","Bei TV aus oder Leerlauf ausblenden":"hide_idle","Immer sichtbar":"always","Aus":"off","Standby":"standby","— Deaktiviert —":"disabled","Name":"name","Button-Text":"button_text","Icon":"icon","Bild-URL":"image_url","Script-Entität (optional)":"script","Home-Assistant-Aktion (z. B. media_player.play_media)":"action","Ziel":"target","Daten":"data","Custom: ":"custom","Apple-TV-Player-Karte":"card_name"};const localize=o=>{if(Array.isArray(o))return o.map(localize);if(o&&typeof o==='object')return Object.fromEntries(Object.entries(o).map(([k,v])=>[k,k==='label'&&labels[v]?tr(this._hass,labels[v]):localize(v)]));return o;};form.schema=localize(schema);form.computeLabel=field=>tr(this._hass,field.name.startsWith('app_launch_')?'app_launch':field.name)+(field.name.startsWith('app_launch_')?' '+field.name.split('_').at(-1):'');
       form.data = Object.assign({ ticker: true, remaining_time: true, volume_visibility: 'off_idle', mute_button: false, shortcuts_states: DEFAULT_STATES.slice() }, this._config);
       form.hass = this._hass;
       if(!this._form)form.addEventListener('value-changed', (event) => { event.stopPropagation(); var config = Object.assign({}, this._config, event.detail.value); const changed=JSON.stringify(this._config.custom_launchers)!==JSON.stringify(config.custom_launchers);this._config = config; if(changed)this._render(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: config }, bubbles: true, composed: true })); });
@@ -202,5 +206,5 @@
   if (!customElements.get(TYPE)) customElements.define(TYPE, AppleTvPlayerCard);
   if (!customElements.get(EDITOR)) customElements.define(EDITOR, AppleTvPlayerCardEditor);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: TYPE, name: 'Apple-TV-Player-Karte', description: 'Apple TV Player Card v' + VERSION, preview: false });
+  window.customCards.push({ type: TYPE, name: 'Apple TV Player Card', description: 'Apple TV Player Card v' + VERSION, preview: false });
 })();
