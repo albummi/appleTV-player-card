@@ -124,3 +124,6 @@ The remote opens a scrollable silver handset with black tactile-style buttons an
 
 ### Simplified remote and keyboard
 The handset now contains directional navigation, Back, TV/Home, keyboard and a small close key only. Home Assistant's Apple TV keyboard services require a config entry ID, detected from entity registry metadata where available. Optional `keyboard_config_entry_id` and `keyboard_sensor` override automatic discovery. When the keyboard-focused sensor turns on, a text input appears inside the open remote; tap it for the native mobile keyboard. Send replaces text, Append adds text and Clear deletes text. The focused input is required; older HA versions without keyboard actions display an unavailable hint. No text is sent automatically.
+
+### Remote size
+`remote_size: small` (default) provides navigation, Back, TV/Home and keyboard. `remote_size: full` adds power, playback, mute and volume. Both use tighter spacing. Native microphone streaming to Siri is not supported by the standard Apple TV integration; no microphone control is presented as functional. The optional appletv-siri-voice project requires separate setup and a future verified audio transport integration.
