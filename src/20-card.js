@@ -2,7 +2,7 @@
     static getConfigElement() { return document.createElement(EDITOR); }
     static getStubConfig() { return JSON.parse(JSON.stringify(STUB)); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._built = false; this._dragging = false; this._busy = false; this._last = {}; this._tickKey = {}; this._timer = 0; this._generation=0; this._visible=true; this._volumeChoice=null; this._delays=new Map(); }
-    setConfig(config) { if (!config || !config.entity) throw new Error(tr(this._hass,'entity_required')); this._cancel(); this._config = Object.assign({}, config); this._build(); this._applyDesign(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
+    setConfig(config) { if (!config || !config.entity) throw new Error(tr(this._hass,'entity_required')); this._cancel(); this._keyboardLookupGeneration=(this._keyboardLookupGeneration||0)+1;this._keyboardLookupPending=false;this._keyboardLookupKey=null;this._keyboardRegistry=null;this._config = Object.assign({}, config); this._build(); this._applyDesign(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
     set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass = hass; if(this._remotePanel)this._updateKeyboard(); if (this._built) {this._labels();this._update(changed);} }
     getCardSize() { return 8; }
     _startTimer(){if(!this._timer){this._timer=1;CLOCK.add(this);}}
