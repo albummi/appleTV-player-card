@@ -126,5 +126,7 @@
   "keyboard_config_entry_id": "ID configurazione Apple TV",
   "remote_size": "Dimensione telecomando",
   "option_small": "Compatto",
-  "option_full": "Completo"
+  "option_full": "Completo",
+  "advanced": "Avanzate",
+  "keyboard_detecting": "Rilevamento Apple TV…"
 }
