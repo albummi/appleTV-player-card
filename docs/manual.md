@@ -136,3 +136,6 @@ The keyboard opens independently of the remote when the matching focus sensor be
 
 ## 1.9.3
 Keyboard defaults: `keyboard_design: floating`, `keyboard_transfer: live`, `keyboard_trigger: both`. Trigger options: both, remote, card, none (manual keyboard remains available). Live updates use a 180 ms debounce, serial writes, and composition-aware input; Enter flushes pending text. Floating input follows the visual viewport above the native keyboard. Additional presentations: sheet, glass, hybrid, fullscreen. Built-in app-identifying vector artwork is bundled inline, not downloaded; custom logos take precedence and unknown apps fall back to icons. These are stylized identifiers, not official vendor artwork. The editor uses grouped native grids and compact shadow-root spacing; verify against actual HA versions.
+
+## 1.9.4
+Floating input combines a frosted background, theme accent border, visible title, live status and short entrance animation (reduced-motion respected). Text transfer and trigger options are unchanged. App artwork scales to the full available tile area with contain fitting; labels retain their own space, icon-only uses the full visual area, and text-only hides the artwork. No new size setting is required.
