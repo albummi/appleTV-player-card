@@ -115,8 +115,10 @@ def tests(browser,url):
         assert c.locator(".remote-panel [data-command=power]").count()==0
         assert c.locator(".remote-panel [data-command=play_pause]").count()==0
         assert c.locator(".remote-panel [data-command=volume_up]").count()==0
-        page.evaluate("""() => {hass={...hass,entities:{'media_player.tv':{config_entry_id:'mock-entry'},'binary_sensor.tv_keyboard_focused':{config_entry_id:'mock-entry'}},services:{apple_tv:{set_keyboard_text:{},append_keyboard_text:{},clear_keyboard_text:{}}},states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'on',attributes:{}}}};card.hass=hass}""")
+        page.evaluate("""() => {hass={...hass,entities:{'media_player.tv':{},'binary_sensor.tv_keyboard_focused':{}},callWS:async msg=>{window.registryCalls=(window.registryCalls||0)+1;if(msg.type!=='config/entity_registry/get_entries')throw Error('wrong command');return {'media_player.tv':{entity_id:'media_player.tv',config_entry_id:'mock-entry'},'binary_sensor.tv_keyboard_focused':{entity_id:'binary_sensor.tv_keyboard_focused',config_entry_id:'mock-entry'}}},services:{apple_tv:{set_keyboard_text:{},append_keyboard_text:{},clear_keyboard_text:{}}},states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'on',attributes:{}}}};card.hass=hass}""")
+        page.wait_for_function("card._keyboardEntry()===\'mock-entry\'")
         assert c.locator(".remote-keyboard input").is_visible()
+        assert page.evaluate("registryCalls")==1
         c.locator(".remote-keyboard input").fill("Test search")
         c.locator("[data-keyboard-action=set_keyboard_text]").click()
         assert page.evaluate("calls.at(-1).data")=={"config_entry_id":"mock-entry","text":"Test search"}
@@ -139,7 +141,7 @@ def tests(browser,url):
         assert page.evaluate("editor._config.app_launch_2")== "netflix"
         assert page.evaluate("!editor._schema().playback.some(f=>f.name==='seek_back')")
         page.evaluate("editor._groups.get('playback').dispatchEvent(new CustomEvent('value-changed',{detail:{value:{show_skip:true}},bubbles:true}))")
-        assert page.evaluate("editor._groups.get('playback').schema.some(f=>f.name==='seek_back')")
+        assert page.evaluate("editor._leafFields(editor._groups.get('playback').schema).some(f=>f.name==='seek_back')")
         page.evaluate("calls.length=0;editor._preview._power.click()")
         assert page.evaluate("calls.length")==0
         page.evaluate("card.remove()")
