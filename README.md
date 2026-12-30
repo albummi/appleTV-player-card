@@ -36,3 +36,6 @@ Install Python dependencies from tools/requirements.txt and Playwright Chromium/
 
 ## 1.9.0 development preview
 Four layouts: classic, frosted, compact and launcher. Optional seek bar, configurable skips, remote panel, automatic source shortcuts, custom logo URLs, multiple volume players, volume cap, power confirmation, haptics, and grouped visual editor. The existing default remains classic. See the [manual](docs/manual.md) for all settings. Development branch only; device and final CI acceptance pending.
+
+## 1.9.1 development
+Reorder six app slots by dragging or arrow buttons. Contextual editor fields hide irrelevant choices. Shared artwork cache and incremental updates reduce repeated work. CI generates four-design light/dark screenshots and bilingual marketing assets; find these in Actions artifacts. Actual Home Assistant acceptance remains required.
