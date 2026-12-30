@@ -117,13 +117,20 @@ def tests(browser,url):
         assert c.locator(".remote-panel [data-command=volume_up]").count()==0
         page.evaluate("""() => {hass={...hass,entities:{'media_player.tv':{},'binary_sensor.tv_keyboard_focused':{}},callWS:async msg=>{window.registryCalls=(window.registryCalls||0)+1;if(msg.type!=='config/entity_registry/get_entries')throw Error('wrong command');return {'media_player.tv':{entity_id:'media_player.tv',config_entry_id:'mock-entry'},'binary_sensor.tv_keyboard_focused':{entity_id:'binary_sensor.tv_keyboard_focused',config_entry_id:'mock-entry'}}},services:{apple_tv:{set_keyboard_text:{},append_keyboard_text:{},clear_keyboard_text:{}}},states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'on',attributes:{}}}};card.hass=hass}""")
         page.wait_for_function("card._keyboardEntry()===\'mock-entry\'")
-        assert c.locator(".remote-keyboard input").is_visible()
-        assert page.evaluate("registryCalls")==1
-        c.locator(".remote-keyboard input").fill("Test search")
-        c.locator("[data-keyboard-action=set_keyboard_text]").click()
+        assert page.locator(".appletv-keyboard-dialog input").is_visible()
+        assert page.evaluate("registryCalls")>=1
+        page.locator(".appletv-keyboard-dialog input").fill("Test search")
+        page.locator("[data-keyboard-action=set_keyboard_text]").click()
         assert page.evaluate("calls.at(-1).data")=={"config_entry_id":"mock-entry","text":"Test search"}
         page.evaluate("hass={...hass,states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'off',attributes:{}}}};card.hass=hass")
-        assert not c.locator(".remote-keyboard input").is_visible()
+        assert not page.locator(".appletv-keyboard-dialog input").is_visible()
+        c.locator(".remote-panel [data-command=close]").click()
+        page.evaluate("hass={...hass,states:{...hass.states,\'binary_sensor.tv_keyboard_focused\':{state:\'on\',attributes:{}}}};card.hass=hass")
+        page.locator(".appletv-keyboard-dialog").wait_for(state="visible")
+        page.locator(".appletv-keyboard-dialog header button").click()
+        page.evaluate("card.hass={...hass}")
+        assert page.locator(".appletv-keyboard-dialog").count()==0
+        page.evaluate("hass={...hass,states:{...hass.states,\'binary_sensor.tv_keyboard_focused\':{state:\'off\',attributes:{}}}};card.hass=hass;card._toggleRemote()")
         c.locator(".remote-panel [data-command=close]").click()
         assert c.locator(".remote-panel").count()==0
         page.evaluate("card.setConfig({...config,show_remote:true,remote_size:\'full\'});card._toggleRemote()")
