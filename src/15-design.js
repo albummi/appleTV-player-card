@@ -13,7 +13,7 @@
   ha-card[data-frame=accent_shadow]{box-shadow:inset 0 0 0 1px var(--primary-color),0 0 16px color-mix(in srgb,var(--primary-color) 45%,transparent)}
   ha-card[data-controls=square] .btn{border-radius:8px}ha-card[data-controls=ios] .btn{border-radius:14px;background:color-mix(in srgb,var(--primary-color) 20%,var(--secondary-background-color))}
   ha-card .art img.cover{max-width:var(--cover-size,100%);max-height:var(--cover-size,100%);object-fit:var(--cover-fit,contain);aspect-ratio:var(--cover-ratio,auto)}
-  ha-card[data-app-style=text] .tile img,ha-card[data-app-style=text] .tile ha-icon{display:none}
+  ha-card[data-app-style=text] .tile .app-visual{display:none}
   ha-card[data-app-style=icon] .tile span{display:none}
   ha-card[data-orientation=landscape]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto}ha-card[data-orientation=landscape] .art{grid-row:1/3;height:100%}ha-card[data-orientation=landscape] .seek,ha-card[data-orientation=landscape] .vol{grid-column:1/-1}
   @container (min-width:500px){ha-card[data-orientation=auto]:not(.sc){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto}ha-card[data-orientation=auto]:not(.sc) .art{grid-row:1/3;height:100%}ha-card[data-orientation=auto] .seek,ha-card[data-orientation=auto] .vol{grid-column:1/-1}}
