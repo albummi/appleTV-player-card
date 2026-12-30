@@ -112,8 +112,23 @@ def tests(browser,url):
         assert page.evaluate("calls.at(-1).data.command")==["menu"]
         c.locator(".remote-panel [data-command=home]").click()
         assert page.evaluate("calls.at(-1).data.command")==["home"]
+        assert c.locator(".remote-panel [data-command=power]").count()==0
+        assert c.locator(".remote-panel [data-command=play_pause]").count()==0
+        assert c.locator(".remote-panel [data-command=volume_up]").count()==0
+        page.evaluate("""() => {hass={...hass,entities:{'media_player.tv':{config_entry_id:'mock-entry'},'binary_sensor.tv_keyboard_focused':{config_entry_id:'mock-entry'}},services:{apple_tv:{set_keyboard_text:{},append_keyboard_text:{},clear_keyboard_text:{}}},states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'on',attributes:{}}}};card.hass=hass}""")
+        assert c.locator(".remote-keyboard input").is_visible()
+        c.locator(".remote-keyboard input").fill("Test search")
+        c.locator("[data-keyboard-action=set_keyboard_text]").click()
+        assert page.evaluate("calls.at(-1).data")=={"config_entry_id":"mock-entry","text":"Test search"}
+        page.evaluate("hass={...hass,states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'off',attributes:{}}}};card.hass=hass")
+        assert not c.locator(".remote-keyboard input").is_visible()
         c.locator(".remote-panel [data-command=close]").click()
         assert c.locator(".remote-panel").count()==0
+        page.evaluate("card.setConfig({...config,show_remote:true,remote_size:\'full\'});card._toggleRemote()")
+        assert c.locator(".remote-panel [data-command=power]").count()==1
+        assert c.locator(".remote-panel [data-command=volume_up]").count()==1
+        assert c.locator(".remote-panel [data-command=keyboard]").count()==1
+        c.locator(".remote-panel [data-command=close]").click()
         page.evaluate("card._setVolume(.9)")
         assert page.evaluate("calls.at(-1).data.volume_level")==.5
         for design in ("classic","frosted","compact","launcher"):

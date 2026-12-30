@@ -113,5 +113,18 @@
   "remote_down": "Down",
   "remote_left": "Left",
   "remote_right": "Right",
-  "remote_select": "Select"
+  "remote_select": "Select",
+  "remote_keyboard": "Keyboard",
+  "keyboard_placeholder": "Enter text",
+  "keyboard_send": "Replace",
+  "keyboard_append": "Append",
+  "keyboard_clear": "Clear",
+  "keyboard_unavailable": "Keyboard action or Apple TV configuration ID unavailable.",
+  "keyboard_focus_required": "Open a text field on Apple TV first.",
+  "keyboard_ready": "Text is sent only when you choose an action.",
+  "keyboard_sensor": "Keyboard focus sensor",
+  "keyboard_config_entry_id": "Apple TV configuration entry ID",
+  "remote_size": "Remote size",
+  "option_small": "Small",
+  "option_full": "Full"
 }

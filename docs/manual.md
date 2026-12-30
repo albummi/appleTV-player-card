@@ -121,3 +121,9 @@ This supersedes earlier automatic-app instructions: only manually selected slots
 
 ## Siri-style remote (1.9.1)
 The remote opens a scrollable silver handset with black tactile-style buttons and directional ring. Back sends `menu`; the single TV/Home key sends `home`. There is no duplicate TV/top_menu key. Power follows the card's confirmation and on/off logic. Play/pause and directional controls target the remote, while volume and mute use the selected volume player and respect its capabilities and configured volume limit. The close button returns to the player.
+
+### Simplified remote and keyboard
+The handset now contains directional navigation, Back, TV/Home, keyboard and a small close key only. Home Assistant's Apple TV keyboard services require a config entry ID, detected from entity registry metadata where available. Optional `keyboard_config_entry_id` and `keyboard_sensor` override automatic discovery. When the keyboard-focused sensor turns on, a text input appears inside the open remote; tap it for the native mobile keyboard. Send replaces text, Append adds text and Clear deletes text. The focused input is required; older HA versions without keyboard actions display an unavailable hint. No text is sent automatically.
+
+### Remote size
+`remote_size: small` (default) provides navigation, Back, TV/Home and keyboard. `remote_size: full` adds power, playback, mute and volume. Both use tighter spacing. Native microphone streaming to Siri is not supported by the standard Apple TV integration; no microphone control is presented as functional. The optional appletv-siri-voice project requires separate setup and a future verified audio transport integration.

@@ -113,5 +113,18 @@
   "remote_down": "Giù",
   "remote_left": "Sinistra",
   "remote_right": "Destra",
-  "remote_select": "Seleziona"
+  "remote_select": "Seleziona",
+  "remote_keyboard": "Tastiera",
+  "keyboard_placeholder": "Inserisci testo",
+  "keyboard_send": "Sostituisci",
+  "keyboard_append": "Aggiungi",
+  "keyboard_clear": "Cancella",
+  "keyboard_unavailable": "Azione tastiera o ID configurazione non disponibile.",
+  "keyboard_focus_required": "Apri prima un campo di testo su Apple TV.",
+  "keyboard_ready": "Il testo viene inviato solo scegliendo un'azione.",
+  "keyboard_sensor": "Sensore focus tastiera",
+  "keyboard_config_entry_id": "ID configurazione Apple TV",
+  "remote_size": "Dimensione telecomando",
+  "option_small": "Compatto",
+  "option_full": "Completo"
 }
