@@ -65,3 +65,50 @@ The interface follows Home Assistant language: German, English, Italian or Spani
 
 ## Development and acceptance
 The modular sources and four locale files build into one installable JS file. CI checks the build, syntax, mock browser interaction, focus/scroll, and screenshots. Benchmark reports compare the pinned 1.8.1 commit and candidate in the same Chromium environment at normal and 4x CPU throttling; frame times are not physical iPhone measurements. See the GitHub Actions artifacts for generated HTML, screenshots and measurements.
+
+## 1.9.0 optional playback and controls
+```yaml
+type: custom:appletv-player-card
+entity: media_player.appletv
+remote_entity: remote.appletv
+volume_entity: media_player.arc
+volume_entities: [media_player.arc, media_player.kitchen]
+volume_limit: 65
+show_progress: true
+show_skip: true
+seek_back: 10
+seek_forward: 30
+show_remote: true
+power_confirm: true
+haptic_feedback: true
+auto_discover: true
+auto_apps: true
+app_logos:
+  Netflix: /local/netflix.png
+fallback_artwork: /local/media.png
+```
+The seek controls require valid media_duration/media_position and seek support. Remote sends directional/menu commands to the configured or discovered remote; actual command support depends on tvOS and integration. Volume limit caps outgoing card volume commands, not other HA controllers. Haptics are browser-dependent. Automatic apps add source_list entries (up to 24 total); manual slot values can use source:YouTube. App logos are user-provided URLs. The editor preview is non-operational.
+
+## Design settings
+```yaml
+design: frosted # classic, frosted, compact, launcher
+background: cover # standard, transparent, cover, gradient
+frame: frosted # standard, accent_shadow, frosted
+control_style: ios # round, square, ios
+orientation: auto # auto, portrait, landscape
+app_button_style: logo # logo, icon, text
+cover_fit: contain # contain, cover, fill
+cover_ratio: auto # auto, 1/1, 16/9, 2/3
+cover_size: 100
+accent_color: '#4285f4'
+auto_accent: true
+show_artwork: true
+show_title: true
+show_subtitle: true
+show_power: true
+show_play_pause: true
+show_volume: true
+animation: true
+low_performance_mode: false
+```
+Automatic accent uses a bounded color cache and readable artwork; cross-origin images may prevent sampling. Low performance disables decorative blur, shadows and animation. Shared timer and viewport observation reduce background updates. Grouped editor offers general, playback, audio, apps, appearance, performance, and diagnostics with a live preview. All features are subject to mock and real HA acceptance.

@@ -68,12 +68,25 @@ def tests(browser,url):
         page.wait_for_function("notifications.length===1 && !card._busy")
         # Editor keeps its form, focus and scroll across ordinary input and HA updates.
         page.evaluate("""() => {const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;window.editor=e;const panel=document.createElement('div');panel.id='scroll-panel';panel.style.cssText='height:140px;overflow:auto';panel.append(e);document.body.append(panel);window.originalForm=e.querySelector('ha-form');}""")
-        inp=page.locator("ha-form input").nth(5)
+        inp=page.locator("ha-form input").first
         inp.focus()
-        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
+        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=0;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
         assert page.evaluate("editor.querySelector('ha-form')===originalForm")
         assert inp.evaluate("(el)=>document.activeElement===el")
         assert page.evaluate("document.querySelector('#scroll-panel').scrollTop===scrollBefore")
+        page.evaluate("""() => {hass={...hass,callService:(domain,service,data)=>{calls.push({domain,service,data});return Promise.resolve()}};card.hass=hass;card.setConfig({...config,show_progress:true,show_skip:true,show_remote:true,volume_limit:50,auto_apps:true});setState('paused',{media_duration:120,media_position:30,source_list:['Netflix','YouTube']});calls.length=0;}""")
+        assert c.locator("#seek").is_visible()
+        c.locator("#forward").click()
+        assert page.evaluate("calls.at(-1).data.seek_position")==60
+        c.locator("#remoteButton").click()
+        assert c.locator(".remote-panel").is_visible()
+        c.locator(".remote-panel button").nth(1).click()
+        assert page.evaluate("calls.at(-1).service")=="send_command"
+        page.evaluate("card._setVolume(.9)")
+        assert page.evaluate("calls.at(-1).data.volume_level")==.5
+        for design in ("classic","frosted","compact","launcher"):
+            page.evaluate("(d)=>card.setConfig({...config,design:d})",design)
+            assert c.locator("ha-card").get_attribute("data-design")==design
         page.evaluate("card.remove()")
         assert page.evaluate("card._timer===0 && !card._busy && card._delays.size===0")
         assert not errors,errors
