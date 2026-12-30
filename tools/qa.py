@@ -154,6 +154,9 @@ def screenshots(browser,url):
             for theme in ("dark","light"):
                 page.evaluate("""([d,t])=>{document.body.className=t;card.setConfig({...config,design:d,show_progress:true,show_skip:true});setState(d==='launcher'?'idle':'playing',{media_title:'Example movie',media_duration:120,media_position:30,entity_picture:'/tools/demo-cover.svg'})}""",[design,theme])
                 page.locator("body > appletv-player-card").screenshot(path=str(out/f"{width}-{theme}-{design}.png"),animations="disabled")
+        page.evaluate("card.setConfig({...config,show_remote:true});setState('paused',{media_duration:120,media_position:30});card._toggleRemote()")
+        page.locator("body > appletv-player-card").screenshot(path=str(out/f"{width}-remote.png"),animations="disabled")
+        page.evaluate("card._toggleRemote()")
         page.evaluate("const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;document.body.append(e);card.remove()")
         page.locator("appletv-player-card-editor").screenshot(path=str(out/f"{width}-mock-editor.png"))
         assert not errors,errors
