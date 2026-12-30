@@ -105,5 +105,13 @@
   "option_icon": "Icon",
   "option_text": "Text",
   "option_contain": "Einpassen",
-  "option_fill": "Ausfüllen"
+  "option_fill": "Ausfüllen",
+  "remote_close": "Fernbedienung schließen",
+  "remote_back": "Zurück",
+  "remote_home": "TV / Home",
+  "remote_up": "Nach oben",
+  "remote_down": "Nach unten",
+  "remote_left": "Links",
+  "remote_right": "Rechts",
+  "remote_select": "Auswählen"
 }

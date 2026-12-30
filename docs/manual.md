@@ -115,3 +115,9 @@ Automatic accent uses a bounded color cache and readable artwork; cross-origin i
 
 ## Reordering and contextual settings (1.9.1)
 Open Apps and shortcuts and drag a slot to another position, or use the up/down arrows on touch and keyboard devices. Existing YAML slot values are reordered, including empty slots; automatic source additions remain after manually configured slots. The editor hides seek distances until skip controls are enabled, cover options when artwork is disabled, and manual accent when automatic accent is enabled. Hidden settings are retained. The bounded in-memory artwork cache retains at most 64 image entries for two minutes; browser HTTP behavior remains authoritative and low-performance mode bypasses preloading.
+
+## Manual app slots (latest 1.9.1)
+This supersedes earlier automatic-app instructions: only manually selected slots 1–10 are rendered; legacy auto_apps is ignored. The editor still offers sources discovered from Home Assistant. App rows have a minimum height and scroll when necessary. Apple TV and Music resolve localized source names first, then use media_player.play_media with media_content_type app and the official bundle ID when no matching source exists.
+
+## Siri-style remote (1.9.1)
+The remote opens a scrollable silver handset with black tactile-style buttons and directional ring. Back sends `menu`; the single TV/Home key sends `home`. There is no duplicate TV/top_menu key. Power follows the card's confirmation and on/off logic. Play/pause and directional controls target the remote, while volume and mute use the selected volume player and respect its capabilities and configured volume limit. The close button returns to the player.

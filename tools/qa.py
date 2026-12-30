@@ -56,6 +56,23 @@ def tests(browser,url):
             page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
             assert c.locator("#power").is_disabled()
             assert page.evaluate("calls.length")==0
+        # Old auto_apps config must not add any unselected sources.
+        page.evaluate("""() => {card.setConfig({...config,auto_apps:true,app_launch_10:'apple-music'});setState('idle',{source_list:['TV','Musik','YouTube',...Array.from({length:25},(_,i)=>'App '+i)]});calls.length=0;}""")
+        assert c.locator(".tile").count()==5
+        c.locator(".tile").nth(1).click()
+        page.wait_for_function("calls.length>0 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.source")=="TV"
+        c.locator(".tile").nth(4).click()
+        page.wait_for_function("calls.length>1 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.source")=="Musik"
+        page.evaluate("setState('idle',{source_list:['YouTube']});calls.length=0")
+        c.locator(".tile").nth(4).click()
+        page.wait_for_function("calls.length>0 && !card._busy")
+        assert page.evaluate("calls.at(-1).service")=="play_media"
+        assert page.evaluate("calls.at(-1).data.media_content_id")=="com.apple.TVMusic"
+        c.locator(".tile").nth(1).click()
+        page.wait_for_function("calls.length>1 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.media_content_id")=="com.apple.TVWatchList"
         # Fallback independent of configured slots, including failed cover.
         page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{app_id:'com.netflix.Netflix'})")
         assert c.locator("#logo").get_attribute("icon")=="mdi:movie-open"
@@ -86,8 +103,17 @@ def tests(browser,url):
         assert page.evaluate("calls.at(-1).data.seek_position")==60
         c.locator("#remoteButton").click()
         assert c.locator(".remote-panel").is_visible()
-        c.locator(".remote-panel button").nth(1).click()
+        c.locator(".remote-panel [data-command=up]").click()
         assert page.evaluate("calls.at(-1).service")=="send_command"
+        assert page.evaluate("calls.at(-1).data.command")==["up"]
+        assert c.locator(".remote-panel [data-command=home]").count()==1
+        assert c.locator(".remote-panel [data-command=top_menu]").count()==0
+        c.locator(".remote-panel [data-command=menu]").click()
+        assert page.evaluate("calls.at(-1).data.command")==["menu"]
+        c.locator(".remote-panel [data-command=home]").click()
+        assert page.evaluate("calls.at(-1).data.command")==["home"]
+        c.locator(".remote-panel [data-command=close]").click()
+        assert c.locator(".remote-panel").count()==0
         page.evaluate("card._setVolume(.9)")
         assert page.evaluate("calls.at(-1).data.volume_level")==.5
         for design in ("classic","frosted","compact","launcher"):
@@ -128,6 +154,9 @@ def screenshots(browser,url):
             for theme in ("dark","light"):
                 page.evaluate("""([d,t])=>{document.body.className=t;card.setConfig({...config,design:d,show_progress:true,show_skip:true});setState(d==='launcher'?'idle':'playing',{media_title:'Example movie',media_duration:120,media_position:30,entity_picture:'/tools/demo-cover.svg'})}""",[design,theme])
                 page.locator("body > appletv-player-card").screenshot(path=str(out/f"{width}-{theme}-{design}.png"),animations="disabled")
+        page.evaluate("card.setConfig({...config,show_remote:true});setState('paused',{media_duration:120,media_position:30});card._toggleRemote()")
+        page.locator("body > appletv-player-card").screenshot(path=str(out/f"{width}-remote.png"),animations="disabled")
+        page.evaluate("card._toggleRemote()")
         page.evaluate("const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;document.body.append(e);card.remove()")
         page.locator("appletv-player-card-editor").screenshot(path=str(out/f"{width}-mock-editor.png"))
         assert not errors,errors
