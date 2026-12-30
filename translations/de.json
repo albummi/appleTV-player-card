@@ -128,5 +128,20 @@
   "option_small": "Kompakt",
   "option_full": "Vollständig",
   "advanced": "Erweitert",
-  "keyboard_detecting": "Apple TV wird erkannt…"
+  "keyboard_detecting": "Apple TV wird erkannt…",
+  "keyboard": "Tastatur",
+  "keyboard_trigger": "Automatisch öffnen",
+  "keyboard_design": "Tastaturdesign",
+  "keyboard_transfer": "Textübertragung",
+  "option_both": "Karte und Remote",
+  "option_remote": "Nur Remote",
+  "option_card": "Nur Karte",
+  "option_none": "Nie",
+  "option_floating": "Schwebende Eingabe",
+  "option_sheet": "Unteres Bedienfeld",
+  "option_glass": "Milchglas",
+  "option_hybrid": "Remote Hybrid",
+  "option_fullscreen": "Vollbild",
+  "option_live": "Live",
+  "option_manual": "Manuell"
 }
