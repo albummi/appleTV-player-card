@@ -30,6 +30,7 @@ jobs:
       - run: python tools/qa.py test
       - run: python tools/build_docs.py
       - run: python tools/qa.py screenshots
+      - run: python tools/marketing.py
       - uses: actions/upload-artifact@v6
         with:
           name: installable-js-manual-and-mock-screenshots
@@ -37,6 +38,7 @@ jobs:
             appletv-player-card.js
             docs/index.html
             artifacts/screenshots/*.png
+            artifacts/marketing/*.png
           if-no-files-found: error
   performance:
     runs-on: ubuntu-24.04
