@@ -19,3 +19,6 @@ Implemented in source: power, play/pause, remote wake, volume, mute, remaining t
 
 ## Evidence status
 Initial static review only; new automated suite exercises existing intended behavior. Known defects are documented, not silently reclassified as passing tests. Actual CI results, screenshots and measurements must be inspected for the exact commit. No live HA or hardware tested.
+
+## Follow-up 1.8.2-dev
+Power, app fallback, cancellation, service errors, timer-only clock, volume capabilities, resize/reduced motion, editor form reuse and four-language build have implementation changes and regression coverage. Previous modular head d97320d passed browser and performance jobs; HACS failed only topics and README images. New candidate must be verified independently. Remaining risks: actual tvOS wake timing, native HA form behavior, image handling on real devices, HACS topics metadata, full locale audit. Illustration is not a screenshot.
