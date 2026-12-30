@@ -123,5 +123,8 @@
   "keyboard_focus_required": "Zuerst ein Textfeld auf dem Apple TV öffnen.",
   "keyboard_ready": "Text wird erst beim Drücken einer Aktion übertragen.",
   "keyboard_sensor": "Tastatur-Fokussensor",
-  "keyboard_config_entry_id": "Apple-TV-Konfigurations-ID"
+  "keyboard_config_entry_id": "Apple-TV-Konfigurations-ID",
+  "remote_size": "Fernbedienungsgröße",
+  "option_small": "Kompakt",
+  "option_full": "Vollständig"
 }
