@@ -128,5 +128,20 @@
   "option_small": "Compatto",
   "option_full": "Completo",
   "advanced": "Avanzate",
-  "keyboard_detecting": "Rilevamento Apple TV…"
+  "keyboard_detecting": "Rilevamento Apple TV…",
+  "keyboard": "Tastiera",
+  "keyboard_trigger": "Apertura automatica",
+  "keyboard_design": "Stile tastiera",
+  "keyboard_transfer": "Invio testo",
+  "option_both": "Scheda e telecomando",
+  "option_remote": "Solo telecomando",
+  "option_card": "Solo scheda",
+  "option_none": "Mai",
+  "option_floating": "Input flottante",
+  "option_sheet": "Pannello inferiore",
+  "option_glass": "Vetro satinato",
+  "option_hybrid": "Telecomando ibrido",
+  "option_fullscreen": "Schermo intero",
+  "option_live": "In tempo reale",
+  "option_manual": "Manuale"
 }
