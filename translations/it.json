@@ -105,5 +105,13 @@
   "option_icon": "Icona",
   "option_text": "Testo",
   "option_contain": "Adatta",
-  "option_fill": "Riempi"
+  "option_fill": "Riempi",
+  "remote_close": "Chiudi telecomando",
+  "remote_back": "Indietro",
+  "remote_home": "TV / Home",
+  "remote_up": "Su",
+  "remote_down": "Giù",
+  "remote_left": "Sinistra",
+  "remote_right": "Destra",
+  "remote_select": "Seleziona"
 }
