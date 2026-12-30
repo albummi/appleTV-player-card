@@ -113,5 +113,15 @@
   "remote_down": "Nach unten",
   "remote_left": "Links",
   "remote_right": "Rechts",
-  "remote_select": "Auswählen"
+  "remote_select": "Auswählen",
+  "remote_keyboard": "Tastatur",
+  "keyboard_placeholder": "Text eingeben",
+  "keyboard_send": "Ersetzen",
+  "keyboard_append": "Ergänzen",
+  "keyboard_clear": "Löschen",
+  "keyboard_unavailable": "Tastaturaktion oder Apple-TV-Konfigurations-ID fehlt.",
+  "keyboard_focus_required": "Zuerst ein Textfeld auf dem Apple TV öffnen.",
+  "keyboard_ready": "Text wird erst beim Drücken einer Aktion übertragen.",
+  "keyboard_sensor": "Tastatur-Fokussensor",
+  "keyboard_config_entry_id": "Apple-TV-Konfigurations-ID"
 }
