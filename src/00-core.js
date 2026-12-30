@@ -15,9 +15,9 @@
     netflix: { label: 'Netflix', icon: 'mdi:movie-open', source: 'Netflix' },
     'prime-video': { label: 'Prime Video', icon: 'mdi:amazon', source: 'Prime Video' },
     'apple-music': { label: 'Apple Music', icon: 'mdi:music', source: 'Music', aliases: ['Musik','Apple Music','Musica','Música','com.apple.TVMusic','com.apple.Music'], appId: 'com.apple.TVMusic' },
-    'app-store': { label: 'App Store', icon: 'mdi:apple', source: 'App Store' },
-    arcade: { label: 'Apple Arcade', icon: 'mdi:gamepad-variant', source: 'Arcade' },
-    photos: { label: 'Photos', icon: 'mdi:image', source: 'Photos' }
+    'app-store': { label: 'App Store', icon: 'mdi:apple', source: 'App Store', appId: 'com.apple.TVAppStore' },
+    arcade: { label: 'Apple Arcade', icon: 'mdi:gamepad-variant', source: 'Arcade', aliases: ['Apple Arcade'], appId: 'com.apple.Arcade' },
+    photos: { label: 'Photos', icon: 'mdi:image', source: 'Photos', aliases: ['Fotos','Foto'], appId: 'com.apple.TVPhotos' }
   };
   var STUB = {
     entity: 'media_player.appletv', remote_entity: '', volume_entity: 'media_player.arc',
