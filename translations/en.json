@@ -123,5 +123,8 @@
   "keyboard_focus_required": "Open a text field on Apple TV first.",
   "keyboard_ready": "Text is sent only when you choose an action.",
   "keyboard_sensor": "Keyboard focus sensor",
-  "keyboard_config_entry_id": "Apple TV configuration entry ID"
+  "keyboard_config_entry_id": "Apple TV configuration entry ID",
+  "remote_size": "Remote size",
+  "option_small": "Small",
+  "option_full": "Full"
 }
