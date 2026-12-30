@@ -1,14 +1,14 @@
   class AppleTvPlayerCard extends HTMLElement {
     static getConfigElement() { return document.createElement(EDITOR); }
     static getStubConfig() { return JSON.parse(JSON.stringify(STUB)); }
-    constructor() { super(); this.attachShadow({ mode: 'open' }); this._built = false; this._dragging = false; this._busy = false; this._last = {}; this._tickKey = {}; this._timer = 0; this._generation=0; }
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._built = false; this._dragging = false; this._busy = false; this._last = {}; this._tickKey = {}; this._timer = 0; this._generation=0; this._delays=new Map(); }
     setConfig(config) { if (!config || !config.entity) throw new Error(tr(this._hass,'entity_required')); this._cancel(); this._config = Object.assign({}, config); this._build(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
     set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass = hass; if (this._built) {this._labels();this._update(changed);} }
     getCardSize() { return 8; }
     _startTimer(){if(!this._timer)this._timer=setInterval(()=>{const e=this._hass?.states[this._config.entity];if(!document.hidden&&e?.state==='playing')this._updateRemaining(e.attributes||{},e.state,true);},1000);}
     connectedCallback(){if(this._built){this._startTimer();this._update(true);}if(typeof ResizeObserver!=='undefined'){this._resize=new ResizeObserver(()=>{this._tickKey={};if(this._built)this._update(true);});this._resize.observe(this);}}
     disconnectedCallback(){clearInterval(this._timer);this._timer=0;this._cancel();this._resize?.disconnect();this._dragging=false;}
-    _cancel(){this._generation++;this._busy=false;this._grid?.querySelectorAll('.busy').forEach(t=>t.classList.remove('busy'));}
+    _cancel(){this._generation++;for(const [id,resolve] of this._delays){clearTimeout(id);resolve(false);}this._delays.clear();this._busy=false;this._grid?.querySelectorAll('.busy').forEach(t=>t.classList.remove('busy'));}
     _labels(){const l=language(this._hass);if(this._labelLang===l)return;this._labelLang=l;for(const [id,k] of Object.entries({power:'power',pp:'play_pause',mute:'mute',vm:'volume_down',vp:'volume_up',slider:'volume'}))this['_'+id].setAttribute('aria-label',tr(this._hass,k));}
     _error(e){this.dispatchEvent(new CustomEvent('hass-notification',{detail:{message:String(e?.message||e)},bubbles:true,composed:true}));}
     _build() {
@@ -59,7 +59,7 @@
     _domain(id) { return String(id || '').split('.')[0]; }
     _service(domain,service,data){try{return Promise.resolve(this._hass.callService(domain,service,data));}catch(e){return Promise.reject(e);}}
     _call(id,service,extra){if(!this._hass||!id)return Promise.resolve();return this._service(this._domain(id),service,{entity_id:id,...extra}).catch(e=>this._error(e));}
-    _delay(ms,token){return new Promise(resolve=>setTimeout(()=>resolve(token===this._generation&&this.isConnected),ms));}
+    _delay(ms,token){if(token!==this._generation||!this.isConnected)return Promise.resolve(false);return new Promise(resolve=>{const id=setTimeout(()=>{this._delays.delete(id);resolve(token===this._generation&&this.isConnected);},ms);this._delays.set(id,resolve);});}
     async _wake(id,token){if(!id)return true;const awake=()=>{const e=this._hass.states[id];return e&&!['off','standby','unknown','unavailable'].includes(e.state);};if(awake())return true;await this._service(this._domain(id),'turn_on',{entity_id:id});for(let i=0;i<40;i++){if(token!==this._generation)return false;if(awake())return true;if(!await this._delay(250,token))return false;}throw Error(tr(this._hass,'wake_timeout'));}
     async _runShortcut(launcher,tile){
       if(this._busy||!this._hass)return;const token=++this._generation,id=this._config.entity;this._busy=true;tile.classList.add('busy');const call=(service,data)=>this._service(this._domain(id),service,{entity_id:id,...data});
@@ -108,14 +108,14 @@
       this._setText(this._sub, asleep ? '' : subtitle, rawState === 'playing' && config.ticker !== false, 'subtitle');
       var picture = active && attributes.entity_picture ? (typeof hass.hassUrl === 'function' ? hass.hassUrl(attributes.entity_picture) : attributes.entity_picture) : '';
       if (picture !== this._artUrl) { this._failedArt=null; this._artUrl = picture; if (picture) this._art.src = picture; else this._art.removeAttribute('src'); }
-      const showPicture=!!picture&&this._failedArt!==picture;this._art.hidden=!showPicture;const lowerApp=app.toLowerCase();const logo=Object.values(APP_LAUNCHERS).find(item=>lowerApp.includes(item.label.toLowerCase())||lowerApp===item.source.toLowerCase());this._logo.hidden=!active||showPicture;if(active&&!showPicture)this._logo.setAttribute('icon',logo?.icon||'mdi:play-circle-outline');
+      const showPicture=!!picture&&this._failedArt!==picture;this._art.hidden=!showPicture;const lowerApp=[attributes.app_name,attributes.app_id,attributes.source].filter(Boolean).join(' ').toLowerCase();const aliases={'apple-tv':['com.apple.tv','apple tv'],'netflix':['netflix'],'prime-video':['prime video','amazon','primevideo'],'apple-music':['com.apple.music','apple music','music'],'app-store':['app store','appstore'],'arcade':['arcade'],'photos':['photos']};const key=Object.keys(aliases).find(k=>aliases[k].some(a=>lowerApp.includes(a)));const logo=APP_LAUNCHERS[key];const showLogo=!shortcutsMode&&!showPicture&&!['off','standby','unavailable','unknown'].includes(rawState);this._logo.hidden=!showLogo;if(showLogo){const icon=logo?.icon||'mdi:play-circle-outline';if(this._logo.getAttribute('icon')!==icon)this._logo.setAttribute('icon',icon);}
       this._updateRemaining(attributes,rawState,active);
       var iconName = rawState === 'playing' ? 'mdi:pause' : 'mdi:play'; if (iconName !== this._ppIcon) { this._ppIcon = iconName; this._ppi.setAttribute('icon', iconName); }
-      this._pp.disabled = ['unavailable','unknown','off','standby'].includes(rawState) || shortcutsMode; this._power.disabled = ['unavailable','unknown'].includes(rawState); this._power.classList.toggle('on', !['off','standby','unknown','unavailable'].includes(rawState));
+      this._pp.disabled = ['unavailable','unknown','off','standby'].includes(rawState) || shortcutsMode; this._power.disabled = ['unavailable','unknown'].includes(rawState); this._power.classList.toggle('on', !['off','standby','unknown','unavailable'].includes(rawState));this._power.setAttribute('aria-pressed',String(!['off','standby','unknown','unavailable'].includes(rawState)));
       this._mute.hidden = config.mute_button !== true || !config.volume_entity;this._mute.disabled=!volume||['unavailable','unknown'].includes(volume.state)||(typeof volume.attributes?.supported_features==='number'&&!(volume.attributes.supported_features&8));
       this._muteIcon.setAttribute('icon', volume && volume.attributes && volume.attributes.is_volume_muted ? 'mdi:volume-mute' : 'mdi:volume-off');
       var visibility = config.volume_visibility || 'off_idle';
-      this._vol.hidden = !config.volume_entity || (visibility === 'off' && asleep) || (visibility === 'off_idle' && (asleep || (rawState === 'idle' && !netflixIdle)));
+      this._vol.hidden = !config.volume_entity || (visibility === 'off' && ['off','standby','unknown','unavailable'].includes(rawState)) || (visibility === 'off_idle' && (asleep || (rawState === 'idle' && !netflixIdle)));
       if (config.volume_entity) { var level = volume && volume.attributes && volume.attributes.volume_level, validLevel = Number.isFinite(level)&&!['unavailable','unknown'].includes(volume?.state); this._slider.disabled = this._vm.disabled = this._vp.disabled = !validLevel||(typeof volume.attributes?.supported_features==='number'&&!(volume.attributes.supported_features&4)); if (!this._dragging) { this._slider.value = validLevel ? Math.round(level * 100) : 0; this._lbl.textContent = validLevel ? Math.round(level * 100) + ' %' : '–'; } }
     }
     _updateRemaining(attributes,state,active){const remaining=this._remainingSeconds(attributes,state);const hidden=this._config.remaining_time===false||!active||!Number.isFinite(remaining)||remaining<=0;if(this._remaining.hidden!==hidden)this._remaining.hidden=hidden;if(!hidden){const text='−'+this._formatTime(remaining);if(this._remaining.textContent!==text)this._remaining.textContent=text;}}
