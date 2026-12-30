@@ -3,7 +3,7 @@
     static getStubConfig() { return JSON.parse(JSON.stringify(STUB)); }
     constructor() { super(); this.attachShadow({ mode: 'open' }); this._built = false; this._dragging = false; this._busy = false; this._last = {}; this._tickKey = {}; this._timer = 0; this._generation=0; this._visible=true; this._volumeChoice=null; this._delays=new Map(); }
     setConfig(config) { if (!config || !config.entity) throw new Error(tr(this._hass,'entity_required')); this._cancel(); this._config = Object.assign({}, config); this._build(); this._applyDesign(); this._buildTiles(); this._last = {}; if (this._hass) this._update(true); if(this.isConnected)this._startTimer(); }
-    set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass = hass; if(this._built)this._syncSources(); if (this._built) {this._labels();this._update(changed);} }
+    set hass(hass) { const changed=language(this._hass)!==language(hass);this._hass = hass; if (this._built) {this._labels();this._update(changed);} }
     getCardSize() { return 8; }
     _startTimer(){if(!this._timer){this._timer=1;CLOCK.add(this);}}
     _clock(){const e=this._hass?.states[this._config?.entity];if(this._visible&&!document.hidden&&e?.state==='playing'){this._updateRemaining(e.attributes||{},e.state,true);this._progress(e);}}
@@ -38,14 +38,14 @@
     }
     _configuredLaunchers() {
       var configured = [];
-      for (var i = 1; i <= 6; i++) { var launcher = this._resolveLauncher(this._config['app_launch_' + i]); if (launcher) { launcher.slot = i; configured.push(launcher); } }
-      if (!configured.length && Array.isArray(this._config.shortcuts)) return this._config.shortcuts.filter((item) => item && item.name).map((item) => Object.assign({ kind: 'legacy' }, item));
-      if(this._config.auto_apps){const sources=this._hass?.states[this._config.entity]?.attributes?.source_list;const list=Array.isArray(sources)?sources:[];for(const source of list){if(typeof source==='string'&&!configured.some(x=>x.source?.toLowerCase()===source.toLowerCase()))configured.push({kind:'app',label:source,source,icon:'mdi:apps'});if(configured.length>=24)break;}}return configured;
+      for (var i = 1; i <= 10; i++) { var launcher = this._resolveLauncher(this._config['app_launch_' + i]); if (launcher) { launcher.slot = i; configured.push(launcher); } }
+      if (!configured.length && Array.isArray(this._config.shortcuts)) return this._config.shortcuts.filter((item) => item && item.name).slice(0,10).map((item) => Object.assign({ kind: 'legacy' }, item));
+      return configured;
     }
     _buildTiles() {
       var grid = this._grid; while (grid.firstChild) grid.removeChild(grid.firstChild);
       var launchers = this._launchers = this._configuredLaunchers();
-      grid.style.gridTemplateColumns = 'repeat(' + (Number(this._config.shortcut_columns) || (launchers.length <= 4 ? 2 : 3)) + ',minmax(0,1fr))';
+      grid.style.gridTemplateColumns = 'repeat(' + (clamp(Math.floor(Number(this._config.shortcut_columns)|| (launchers.length <= 4 ? 2 : 3)),1,6)) + ',minmax(0,1fr))';
       launchers.forEach((launcher) => {
         var tile = document.createElement('button'); tile.className = 'tile';
         var label = launcher.kind === 'custom' ? (launcher.label || launcher.friendly_name) : launcher.label || launcher.name;
@@ -68,7 +68,7 @@
         if(launcher.kind==='custom'&&launcher.script)await this._service('script','turn_on',{entity_id:launcher.script,...launcher.data});
         else if(launcher.kind==='custom'&&launcher.action){const [domain,service]=launcher.action.split('.');if(!domain||!service)throw Error(tr(this._hass,'invalid_action'));await this._service(domain,service,{...launcher.target,...launcher.data});}
         else {if(!await this._wake(this._remoteId(),token)||!await this._wake(id,token)||token!==this._generation)return;
-          if(launcher.kind==='app'){const list=this._hass.states[id]?.attributes?.source_list;const source=Array.isArray(list)&&list.length?list.find(x=>String(x).toLowerCase()===launcher.source.toLowerCase()):launcher.source;if(!source)throw Error(tr(this._hass,'source_missing')+launcher.source);await call('select_source',{source});}
+          if(launcher.kind==='app'){const list=this._hass.states[id]?.attributes?.source_list;const norm=x=>String(x).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();const candidates=[launcher.source,...(launcher.aliases||[])].map(norm);const source=Array.isArray(list)?list.find(x=>candidates.includes(norm(x))):undefined;if(source)await call('select_source',{source});else if(launcher.appId)await call('play_media',{media_content_type:'app',media_content_id:launcher.appId});else if(!Array.isArray(list)||!list.length)await call('select_source',{source:launcher.source});else throw Error(tr(this._hass,'source_missing')+launcher.source);}
           else if(launcher.service){const [domain,service]=launcher.service.split('.');await this._service(domain,service,launcher.service_data||{});}
           else{if(launcher.source)await call('select_source',{source:launcher.source});if(launcher.media_content_id){if(launcher.source&&!await this._delay(5000,token))return;await call('play_media',{media_content_type:launcher.media_content_type||(launcher.source?'music':'app'),media_content_id:launcher.media_content_id});}}
         }
