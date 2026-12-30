@@ -123,5 +123,8 @@
   "keyboard_focus_required": "Apri prima un campo di testo su Apple TV.",
   "keyboard_ready": "Il testo viene inviato solo scegliendo un'azione.",
   "keyboard_sensor": "Sensore focus tastiera",
-  "keyboard_config_entry_id": "ID configurazione Apple TV"
+  "keyboard_config_entry_id": "ID configurazione Apple TV",
+  "remote_size": "Dimensione telecomando",
+  "option_small": "Compatto",
+  "option_full": "Completo"
 }
