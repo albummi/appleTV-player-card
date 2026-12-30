@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.9.1-dev (unreleased)
+- Remove automatic app insertion; support ten manual app slots and scrollable minimum-height tiles.
+- Resolve localized Apple TV and Music source names; use official tvOS app IDs for direct launch fallback.
 - App slot drag/drop and accessible arrow ordering; contextual fields and translated design options.
 - Shared bounded artwork cache, remote-state watch, source-list and DOM update guards, seek aliases.
 - Fix preview test selector collision; design screenshots and bilingual screenshot-based marketing generation.
