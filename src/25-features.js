@@ -30,13 +30,14 @@
       const send=command=>()=>this._call(this._remoteId(),'send_command',{command:[command]});
 
       button('close','mdi:close','remote_close',()=>this._toggleRemote());
-      const pad=document.createElement('div');pad.className='remote-pad';shell.append(pad);
+      const full=this._config.remote_size==='full';shell.classList.toggle('remote-full',full);if(full)button('power','mdi:power','power',()=>this._powerRequest());const pad=document.createElement('div');pad.className='remote-pad';shell.append(pad);
       for(const [key,icon] of [['up','chevron-up'],['left','chevron-left'],['select','circle-outline'],['right','chevron-right'],['down','chevron-down']])button(key,'mdi:'+icon,'remote_'+key,send(key),pad);
       button('menu','mdi:chevron-left','remote_back',send('menu'));
       button('home','mdi:television','remote_home',send('home'));
 
 
 
+      if(full){button('play_pause','mdi:play-pause','play_pause',send('play_pause'));button('volume_up','mdi:plus','volume_up',()=>this._remoteVolume(1));button('mute','mdi:volume-off','mute',()=>this._remoteMute());button('volume_down','mdi:minus','volume_down',()=>this._remoteVolume(-1));}
       button('keyboard','mdi:keyboard','remote_keyboard',()=>{this._keyboardManual=!this._keyboardManual;this._updateKeyboard();if(!this._keyboardBox.hidden)this._keyboardInput.focus();});
       this._buildKeyboard(shell);
       this._card.append(panel);this._remotePanel=panel;this._keyboardManual=false;this._updateKeyboard();this._remoteButton.setAttribute('aria-expanded','true');
