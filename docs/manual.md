@@ -127,3 +127,6 @@ The handset now contains directional navigation, Back, TV/Home, keyboard and a s
 
 ### Remote size
 `remote_size: small` (default) provides navigation, Back, TV/Home and keyboard. `remote_size: full` adds power, playback, mute and volume. Both use tighter spacing. Native microphone streaming to Siri is not supported by the standard Apple TV integration; no microphone control is presented as functional. The optional appletv-siri-voice project requires separate setup and a future verified audio transport integration.
+
+### Automatic keyboard setup and compact editor
+The card requests entity registry entries over the Home Assistant WebSocket when the remote is opened, caches the resolved configuration entry and keyboard sensor, and invalidates the lookup when the card configuration changes. Manual overrides remain under Advanced. Normal settings use native two-column HA form grids that wrap on narrow screens, dropdowns, and a collapsed app ordering panel. All YAML keys remain flat.

@@ -3,7 +3,7 @@ body{margin:16px;background:#111827;color:#eee;font:16px system-ui;--primary-col
 </style><script>
 customElements.define('ha-card',class extends HTMLElement{});
 customElements.define('ha-icon',class extends HTMLElement{static get observedAttributes(){return ['icon']}attributeChangedCallback(){this.textContent=({'mdi:power':'⏻','mdi:play':'▶','mdi:pause':'Ⅱ','mdi:volume-plus':'+','mdi:volume-minus':'−','mdi:volume-off':'♪','mdi:volume-mute':'×'})[this.getAttribute('icon')]||'◆'}});
-customElements.define('ha-form',class extends HTMLElement{connectedCallback(){for(const s of this.schema||[]){const l=document.createElement('label');l.textContent=s.name+' ';const input=document.createElement('input');input.value=String(this.data?.[s.name]??'');l.append(input);this.append(l)}}});
+customElements.define('ha-form',class extends HTMLElement{connectedCallback(){for(const s of (this.schema||[]).flatMap(f=>f.type==='grid'?f.schema:[f])){const l=document.createElement('label');l.textContent=s.name+' ';const input=document.createElement('input');input.value=String(this.data?.[s.name]??'');l.append(input);this.append(l)}}});
 </script><script src="../appletv-player-card.js"></script><body><script>
 window.calls=[];window.errors=[];
 window.config={entity:'media_player.tv',remote_entity:'remote.tv',volume_entity:'media_player.arc',mute_button:true,volume_visibility:'always',app_launch_1:'netflix',app_launch_2:'apple-tv',app_launch_3:'prime-video',app_launch_4:'customlauncher Demo',custom_launchers:[{friendly_name:'Demo',script:'script.demo'}]};

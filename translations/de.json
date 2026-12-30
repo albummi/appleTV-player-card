@@ -126,5 +126,7 @@
   "keyboard_config_entry_id": "Apple-TV-Konfigurations-ID",
   "remote_size": "Fernbedienungsgröße",
   "option_small": "Kompakt",
-  "option_full": "Vollständig"
+  "option_full": "Vollständig",
+  "advanced": "Erweitert",
+  "keyboard_detecting": "Apple TV wird erkannt…"
 }

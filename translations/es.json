@@ -126,5 +126,7 @@
   "keyboard_config_entry_id": "ID de configuración Apple TV",
   "remote_size": "Tamaño del mando",
   "option_small": "Compacto",
-  "option_full": "Completo"
+  "option_full": "Completo",
+  "advanced": "Avanzado",
+  "keyboard_detecting": "Detectando Apple TV…"
 }
