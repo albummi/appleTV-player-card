@@ -143,5 +143,7 @@
   "option_hybrid": "Mando híbrido",
   "option_fullscreen": "Pantalla completa",
   "option_live": "En directo",
-  "option_manual": "Manual"
+  "option_manual": "Manual",
+  "keyboard_live_status": "LIVE",
+  "keyboard_wait_status": "Espera"
 }
