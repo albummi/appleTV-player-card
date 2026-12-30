@@ -17,7 +17,7 @@ def setup(browser,url,width=900):
 def tests(browser,url):
     for width in (900,390,480):
         page,errors=setup(browser,url,width)
-        c=page.locator("appletv-player-card")
+        c=page.locator("body > appletv-player-card")
         assert c.locator("#title").inner_text()=="Example movie"
         assert c.locator("#remaining").inner_text()=="−1:30"
         c.locator("#pp").click()
@@ -70,10 +70,10 @@ def tests(browser,url):
         page.evaluate("""() => {const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;window.editor=e;const panel=document.createElement('div');panel.id='scroll-panel';panel.style.cssText='height:140px;overflow:auto';panel.append(e);document.body.append(panel);window.originalForm=e.querySelector('ha-form');}""")
         inp=page.locator("ha-form input").first
         inp.focus()
-        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=0;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
+        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
         assert page.evaluate("editor.querySelector('ha-form')===originalForm")
         assert inp.evaluate("(el)=>document.activeElement===el")
-        assert page.evaluate("document.querySelector('#scroll-panel').scrollTop===scrollBefore")
+        assert page.evaluate("scrollBefore>0 && document.querySelector('#scroll-panel').scrollTop===scrollBefore")
         page.evaluate("""() => {hass={...hass,callService:(domain,service,data)=>{calls.push({domain,service,data});return Promise.resolve()}};card.hass=hass;card.setConfig({...config,show_progress:true,show_skip:true,show_remote:true,volume_limit:50,auto_apps:true});setState('paused',{media_duration:120,media_position:30,source_list:['Netflix','YouTube']});calls.length=0;}""")
         assert c.locator("#seek").is_visible()
         c.locator("#forward").click()
@@ -87,6 +87,14 @@ def tests(browser,url):
         for design in ("classic","frosted","compact","launcher"):
             page.evaluate("(d)=>card.setConfig({...config,design:d})",design)
             assert c.locator("ha-card").get_attribute("data-design")==design
+        page.evaluate("""() => {editor._groups.get('apps').parentElement.open=true;editor._moveApp(0,1)}""")
+        assert page.evaluate("editor._config.app_launch_1")== "apple-tv"
+        assert page.evaluate("editor._config.app_launch_2")== "netflix"
+        assert page.evaluate("!editor._schema().playback.some(f=>f.name==='seek_back')")
+        page.evaluate("editor._groups.get('playback').dispatchEvent(new CustomEvent('value-changed',{detail:{value:{show_skip:true}},bubbles:true}))")
+        assert page.evaluate("editor._groups.get('playback').schema.some(f=>f.name==='seek_back')")
+        page.evaluate("calls.length=0;editor._preview._power.click()")
+        assert page.evaluate("calls.length")==0
         page.evaluate("card.remove()")
         assert page.evaluate("card._timer===0 && !card._busy && card._delays.size===0")
         assert not errors,errors
@@ -110,6 +118,10 @@ def screenshots(browser,url):
             for state in ("playing","paused","idle","unavailable"):
                 page.evaluate("(s)=>setState(s,{media_title:'Example movie',app_name:s==='idle'?'':'Netflix',media_duration:120,media_position:30})",state)
                 page.locator("appletv-player-card").screenshot(path=str(out/f"{width}-{theme}-{state}.png"),animations="disabled")
+        for design in ("classic","frosted","compact","launcher"):
+            for theme in ("dark","light"):
+                page.evaluate("""([d,t])=>{document.body.className=t;card.setConfig({...config,design:d,show_progress:true,show_skip:true});setState(d==='launcher'?'idle':'playing',{media_title:'Example movie',media_duration:120,media_position:30,entity_picture:'/tools/demo-cover.svg'})}""",[design,theme])
+                page.locator("body > appletv-player-card").screenshot(path=str(out/f"{width}-{theme}-{design}.png"),animations="disabled")
         page.evaluate("const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;document.body.append(e);card.remove()")
         page.locator("appletv-player-card-editor").screenshot(path=str(out/f"{width}-mock-editor.png"))
         assert not errors,errors

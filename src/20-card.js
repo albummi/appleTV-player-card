@@ -74,7 +74,7 @@
         }
       }catch(e){if(token===this._generation)this._error(e);}finally{if(token===this._generation){this._busy=false;tile.classList.remove('busy');}}
     }
-    async _onPower(){if(this._config.editor_preview)return;const id=this._config.entity,state=this._hass?.states[id]?.state;if(!state||['unknown','unavailable'].includes(state))return;this._cancel();const token=this._generation;try{const on=['off','standby'].includes(state);if(on&&!await this._wake(this._config.remote_entity,token))return;if(token===this._generation)await this._service(this._domain(id),on?'turn_on':'turn_off',{entity_id:id});}catch(e){if(token===this._generation)this._error(e);}}
+    async _onPower(){if(this._config.editor_preview)return;const id=this._config.entity,state=this._hass?.states[id]?.state;if(!state||['unknown','unavailable'].includes(state))return;this._cancel();const token=this._generation;try{const on=['off','standby'].includes(state);if(on&&!await this._wake(this._remoteId(),token))return;if(token===this._generation)await this._service(this._domain(id),on?'turn_on':'turn_off',{entity_id:id});}catch(e){if(token===this._generation)this._error(e);}}
     _setVolume(value) { this._call(this._volumeId(), 'volume_set', { volume_level: Math.round(Math.max(0, Math.min(this._volumeLimit(), value)) * 100) / 100 }); }
     _nudge(delta) { var value = Math.max(0, Math.min(this._volumeLimit(), Number(this._slider.value) / 100 + delta)); this._slider.value = Math.round(value * 100); this._lbl.textContent = this._slider.value + ' %'; this._setVolume(value); }
     _toggleMute() { var id = this._volumeId(), state = id && this._hass && this._hass.states[id]; this._call(id, 'volume_mute', { is_volume_muted: !(state && state.attributes && state.attributes.is_volume_muted) }); }
@@ -91,9 +91,9 @@
     _formatTime(seconds) { seconds = Math.floor(seconds); return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'); }
     _update(force) {
       var hass = this._hass, config = this._config; if (!hass || !config) return;
-      var entity = hass.states[config.entity], volume = this._volumeId() && hass.states[this._volumeId()];
-      if (!force && entity === this._last.entity && volume === this._last.volume) return;
-      this._last = { entity: entity, volume: volume };
+      var entity = hass.states[config.entity], volume = this._volumeId() && hass.states[this._volumeId()], remote=hass.states[this._remoteId()];
+      if (!force && entity === this._last.entity && volume === this._last.volume && remote===this._last.remote) return;
+      this._last = { entity, volume, remote };
       var rawState = entity ? entity.state : 'unavailable', attributes = entity && entity.attributes || {}, app = this._appName(attributes);
       var netflixIdle = rawState === 'idle' && /netflix/i.test(app), active = rawState === 'playing' || rawState === 'paused' || netflixIdle;
       var asleep = (!!ASLEEP[rawState] && !netflixIdle) || rawState === 'off' || rawState === 'standby' || rawState === 'unavailable';
@@ -106,11 +106,11 @@
       else if (rawState === 'idle') title = app || tr(this._hass,'idle');
       else if (!asleep) { title = attributes.friendly_name || config.entity; subtitle = rawState === 'on' ? tr(this._hass,'on') : rawState === 'buffering' ? tr(this._hass,'buffering') : rawState; }
       this._setText(this._title, asleep ? '' : title, rawState === 'playing' && config.ticker !== false && !config.low_performance_mode, 'title');
-      this._setText(this._sub, asleep ? '' : subtitle, rawState === 'playing' && config.ticker !== false, 'subtitle');
-      const rawPicture=active&&attributes.entity_picture?(typeof hass.hassUrl==='function'?hass.hassUrl(attributes.entity_picture):attributes.entity_picture):'';const candidates=active?[rawPicture,this._appImage(app),this._appImage(attributes.app_id),config.fallback_artwork]:[];const picture=candidates.find(url=>url&&!this._failedImages?.has(url))||'';if(picture!==this._artUrl){this._artUrl=picture;if(picture)this._art.src=picture;else this._art.removeAttribute('src');}const showPicture=!!picture;this._art.hidden=!showPicture;const lowerApp=[attributes.app_name,attributes.app_id,attributes.source].filter(Boolean).join(' ').toLowerCase();const aliases={'apple-tv':['com.apple.tv','apple tv'],'netflix':['netflix'],'prime-video':['prime video','amazon','primevideo'],'apple-music':['com.apple.music','apple music','music'],'app-store':['app store','appstore'],'arcade':['arcade'],'photos':['photos']};const key=Object.keys(aliases).find(k=>aliases[k].some(a=>lowerApp.includes(a)));const logo=APP_LAUNCHERS[key];const showLogo=!shortcutsMode&&!showPicture&&!['off','standby','unavailable','unknown'].includes(rawState);this._logo.hidden=!showLogo;if(showLogo){const icon=logo?.icon||'mdi:play-circle-outline';if(this._logo.getAttribute('icon')!==icon)this._logo.setAttribute('icon',icon);}
+      this._setText(this._sub, asleep ? '' : subtitle, rawState === 'playing' && config.ticker !== false && !config.low_performance_mode, 'subtitle');
+      const rawPicture=active&&attributes.entity_picture?(typeof hass.hassUrl==='function'?hass.hassUrl(attributes.entity_picture):attributes.entity_picture):'';const candidates=active?[rawPicture,this._appImage(app),this._appImage(attributes.app_id),config.fallback_artwork]:[];const picture=candidates.find(url=>url&&!this._failedImages?.has(url))||'';if(picture!==this._artUrl){this._artUrl=picture;if(picture)this._setArtwork(picture);else this._art.removeAttribute('src');}const showPicture=!!picture;this._art.hidden=!showPicture;const lowerApp=[attributes.app_name,attributes.app_id,attributes.source].filter(Boolean).join(' ').toLowerCase();const aliases={'apple-tv':['com.apple.tv','apple tv'],'netflix':['netflix'],'prime-video':['prime video','amazon','primevideo'],'apple-music':['com.apple.music','apple music','music'],'app-store':['app store','appstore'],'arcade':['arcade'],'photos':['photos']};const key=Object.keys(aliases).find(k=>aliases[k].some(a=>lowerApp.includes(a)));const logo=APP_LAUNCHERS[key];const showLogo=!shortcutsMode&&!showPicture&&!['off','standby','unavailable','unknown'].includes(rawState);this._logo.hidden=!showLogo;if(showLogo){const icon=logo?.icon||'mdi:play-circle-outline';if(this._logo.getAttribute('icon')!==icon)this._logo.setAttribute('icon',icon);}
       this._updateRemaining(attributes,rawState,active);this._updateExtras(entity,shortcutsMode);
       var iconName = rawState === 'playing' ? 'mdi:pause' : 'mdi:play'; if (iconName !== this._ppIcon) { this._ppIcon = iconName; this._ppi.setAttribute('icon', iconName); }
-      this._pp.disabled = ['unavailable','unknown','off','standby'].includes(rawState) || shortcutsMode; this._power.disabled = ['unavailable','unknown'].includes(rawState); this._power.classList.toggle('on', !['off','standby','unknown','unavailable'].includes(rawState));this._power.setAttribute('aria-pressed',String(!['off','standby','unknown','unavailable'].includes(rawState)));
+      this._pp.disabled = ['unavailable','unknown','off','standby'].includes(rawState) || shortcutsMode; this._power.disabled = ['unavailable','unknown'].includes(rawState); this._power.classList.toggle('on', !['off','standby','unknown','unavailable'].includes(rawState));const pressed=String(!['off','standby','unknown','unavailable'].includes(rawState));if(this._power.getAttribute('aria-pressed')!==pressed)this._power.setAttribute('aria-pressed',pressed);
       this._mute.hidden = config.show_volume===false || config.mute_button !== true || !this._volumeId();this._mute.disabled=!volume||['unavailable','unknown'].includes(volume.state)||(typeof volume.attributes?.supported_features==='number'&&!(volume.attributes.supported_features&8));
       const muteIcon=volume?.attributes?.is_volume_muted?'mdi:volume-mute':'mdi:volume-off';if(this._muteIcon.getAttribute('icon')!==muteIcon)this._muteIcon.setAttribute('icon',muteIcon);
       var visibility = config.volume_visibility || 'off_idle';
@@ -121,7 +121,7 @@
     _setText(element, text, allowTicker, key) {
       var span = element.firstChild, value = text || '\u00a0', cacheKey = value + '|' + (allowTicker ? 1 : 0);
       if (this._tickKey[key] === cacheKey) return; this._tickKey[key] = cacheKey; span.textContent = value; span.classList.remove('tick'); span.style.removeProperty('--d'); span.style.removeProperty('--t'); if (!allowTicker) return;
-      requestAnimationFrame(() => { var overflow = span.scrollWidth - element.clientWidth; if (overflow > 4) { span.style.setProperty('--d', -overflow + 'px'); span.classList.add('tick'); } });
+      requestAnimationFrame(() => { if(this._tickKey[key]!==cacheKey||!this.isConnected)return;var overflow = span.scrollWidth - element.clientWidth; if (overflow > 4) { span.style.setProperty('--d', -overflow + 'px'); span.classList.add('tick'); } });
     }
   }
 
