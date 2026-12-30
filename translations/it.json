@@ -143,5 +143,7 @@
   "option_hybrid": "Telecomando ibrido",
   "option_fullscreen": "Schermo intero",
   "option_live": "In tempo reale",
-  "option_manual": "Manuale"
+  "option_manual": "Manuale",
+  "keyboard_live_status": "LIVE",
+  "keyboard_wait_status": "Attesa"
 }
