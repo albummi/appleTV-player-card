@@ -39,6 +39,43 @@ def tests(browser,url):
         page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{})")
         assert not c.locator("#vol").is_visible()
         assert page.evaluate("(()=>{try{card.setConfig({});return false}catch(e){return true}})()")
+        # Power service contract, independent of idle shortcut display.
+        page.evaluate("card.setConfig(config)")
+        for state,service in (("idle","turn_off"),("playing","turn_off"),("paused","turn_off"),("off","turn_on"),("standby","turn_on")):
+            page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
+            c.locator("#power").click()
+            page.wait_for_function("calls.length>0")
+            assert page.evaluate("calls.map(x=>[x.domain,x.service])")==[["media_player",service]]
+        for state in ("unknown","unavailable"):
+            page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
+            assert c.locator("#power").is_disabled()
+            assert page.evaluate("calls.length")==0
+        # Fallback independent of configured slots, including failed cover.
+        page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{app_id:'com.netflix.Netflix'})")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:movie-open"
+        page.evaluate("setState('playing',{app_id:'com.apple.TV'})")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:television-play"
+        page.evaluate("setState('playing',{app_name:'Unknown application',entity_picture:'/missing-cover.png'})")
+        c.locator("#logo").wait_for(state="visible")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:play-circle-outline"
+        assert not c.locator("#art").is_visible()
+        for lang,label in (("de","Ein/Aus"),("en","Power"),("it","Accensione"),("es","Encendido"),("fr","Power")):
+            page.evaluate("(l)=>{hass={...hass,language:l};card.hass=hass}",lang)
+            assert c.locator("#power").get_attribute("aria-label")==label
+        # A rejected custom action must release busy and signal a failure.
+        page.evaluate("""() => {card.setConfig(config);setState('idle',{});window.notifications=[];card.addEventListener('hass-notification',e=>notifications.push(e.detail.message));hass={...hass,callService:()=>Promise.reject(Error('mock failure'))};card.hass=hass}""")
+        c.locator(".tile").nth(3).click()
+        page.wait_for_function("notifications.length===1 && !card._busy")
+        # Editor keeps its form, focus and scroll across ordinary input and HA updates.
+        page.evaluate("""() => {const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;window.editor=e;const panel=document.createElement('div');panel.id='scroll-panel';panel.style.cssText='height:140px;overflow:auto';panel.append(e);document.body.append(panel);window.originalForm=e.querySelector('ha-form');}""")
+        inp=page.locator("ha-form input").nth(5)
+        inp.focus()
+        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
+        assert page.evaluate("editor.querySelector('ha-form')===originalForm")
+        assert inp.evaluate("(el)=>document.activeElement===el")
+        assert page.evaluate("document.querySelector('#scroll-panel').scrollTop===scrollBefore")
+        page.evaluate("card.remove()")
+        assert page.evaluate("card._timer===0 && !card._busy && card._delays.size===0")
         assert not errors,errors
         page.close()
 def bench(browser,url):
