@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.9.1-dev (unreleased)
+- Resolve keyboard config entry and focus sensor through the HA entity registry WebSocket; compact native grid editor and advanced settings.
 - Simplify handset to navigation, Back and TV/Home with compact close and keyboard toggle. Detect Apple TV keyboard focus and support native text entry using HA keyboard actions.
 - Siri-style remote with tactile-style buttons, directional ring, one TV/Home key, Back instead of Menu and separate close control.
 - Remove automatic app insertion; support ten manual app slots and scrollable minimum-height tiles.
