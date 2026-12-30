@@ -1,6 +1,7 @@
 from pathlib import Path
 import markdown
-root = Path(__file__).resolve().parents[1]
-body = markdown.markdown((root/"docs/manual.md").read_text(), extensions=["fenced_code","toc","tables"])
-html = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AppleTV Player Card manual</title><style>body{font:16px system-ui;max-width:900px;margin:auto;padding:24px;line-height:1.6}pre{overflow:auto;background:#eee;color:#222;padding:16px}a{color:inherit}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}}</style><main>'+body+'</main></html>\n'
-(root/"docs/index.html").write_text(html, encoding="utf-8")
+root=Path(__file__).resolve().parents[1]
+md=markdown.Markdown(extensions=["fenced_code","toc","tables"])
+body=md.convert((root/"docs/manual.md").read_text())
+html="""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AppleTV Player Card manual</title><style>body{font:16px system-ui;margin:0;line-height:1.6;display:grid;grid-template-columns:260px minmax(0,900px);gap:30px;padding:24px}nav{position:sticky;top:24px;align-self:start;max-height:90vh;overflow:auto}main{min-width:0}pre{overflow:auto;background:#eee;color:#222;padding:16px}a{color:inherit}input{width:95%;padding:8px}button{cursor:pointer} @media(max-width:700px){body{display:block}nav{position:static}}@media(prefers-color-scheme:dark){body{background:#181818;color:#eee}}</style><nav><h2>Manual</h2><label for="search">Search topics</label><input id="search" type="search" placeholder="Search…">"""+md.toc+"""</nav><main>"""+body+"""</main><script>const q=document.querySelector('#search');q.addEventListener('input',()=>{for(const li of document.querySelectorAll('nav li'))li.hidden=!li.textContent.toLowerCase().includes(q.value.toLowerCase())});for(const pre of document.querySelectorAll('pre')){const b=document.createElement('button');b.textContent='Copy example';b.onclick=async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy manually'}};pre.before(b)};</script></html>"""
+(root/"docs/index.html").write_text(html,encoding="utf-8")
