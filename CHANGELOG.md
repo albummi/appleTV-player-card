@@ -1,3 +1,8 @@
+# 1.9.4-dev (unreleased)
+
+- More visible frosted floating keyboard with live status and theme accent.
+- App logos and icons scale to available tile space without fixed maximum size.
+
 # 1.9.3-dev (unreleased)
 
 - Floating live keyboard, configurable triggers and presentation; bundled app artwork; compact editor layout and schema refresh fix.
