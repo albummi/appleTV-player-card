@@ -120,14 +120,16 @@ def tests(browser,url):
         assert page.locator(".appletv-keyboard-dialog input").is_visible()
         assert page.evaluate("registryCalls")>=1
         page.locator(".appletv-keyboard-dialog input").fill("Test search")
-        page.locator("[data-keyboard-action=set_keyboard_text]").click()
+        page.wait_for_function("calls.some(c=>c.domain===\'apple_tv\'&&c.service===\'set_keyboard_text\'&&c.data.text===\'Test search\')")
+        assert page.locator(".appletv-keyboard-dialog").get_attribute("data-presentation")=="floating"
         assert page.evaluate("calls.at(-1).data")=={"config_entry_id":"mock-entry","text":"Test search"}
         page.evaluate("hass={...hass,states:{...hass.states,'binary_sensor.tv_keyboard_focused':{state:'off',attributes:{}}}};card.hass=hass")
         assert not page.locator(".appletv-keyboard-dialog input").is_visible()
         c.locator(".remote-panel [data-command=close]").click()
         page.evaluate("hass={...hass,states:{...hass.states,\'binary_sensor.tv_keyboard_focused\':{state:\'on\',attributes:{}}}};card.hass=hass")
         page.locator(".appletv-keyboard-dialog").wait_for(state="visible")
-        page.locator(".appletv-keyboard-dialog header button").click()
+        page.locator(".appletv-keyboard-dialog .keyboard-inline-close").click()
+        page.locator(".appletv-keyboard-dialog").wait_for(state="detached")
         page.evaluate("card.hass={...hass}")
         assert page.locator(".appletv-keyboard-dialog").count()==0
         page.evaluate("hass={...hass,states:{...hass.states,\'binary_sensor.tv_keyboard_focused\':{state:\'off\',attributes:{}}}};card.hass=hass;card._toggleRemote()")

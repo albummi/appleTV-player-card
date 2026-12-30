@@ -128,5 +128,20 @@
   "option_small": "Compacto",
   "option_full": "Completo",
   "advanced": "Avanzado",
-  "keyboard_detecting": "Detectando Apple TV…"
+  "keyboard_detecting": "Detectando Apple TV…",
+  "keyboard": "Teclado",
+  "keyboard_trigger": "Apertura automática",
+  "keyboard_design": "Diseño del teclado",
+  "keyboard_transfer": "Envío de texto",
+  "option_both": "Tarjeta y mando",
+  "option_remote": "Solo mando",
+  "option_card": "Solo tarjeta",
+  "option_none": "Nunca",
+  "option_floating": "Entrada flotante",
+  "option_sheet": "Panel inferior",
+  "option_glass": "Cristal esmerilado",
+  "option_hybrid": "Mando híbrido",
+  "option_fullscreen": "Pantalla completa",
+  "option_live": "En directo",
+  "option_manual": "Manual"
 }

@@ -128,5 +128,20 @@
   "option_small": "Small",
   "option_full": "Full",
   "advanced": "Advanced",
-  "keyboard_detecting": "Detecting Apple TV…"
+  "keyboard_detecting": "Detecting Apple TV…",
+  "keyboard": "Keyboard",
+  "keyboard_trigger": "Open automatically",
+  "keyboard_design": "Keyboard design",
+  "keyboard_transfer": "Text transfer",
+  "option_both": "Card and remote",
+  "option_remote": "Remote only",
+  "option_card": "Card only",
+  "option_none": "Never",
+  "option_floating": "Floating input",
+  "option_sheet": "Bottom sheet",
+  "option_glass": "Frosted glass",
+  "option_hybrid": "Remote hybrid",
+  "option_fullscreen": "Fullscreen",
+  "option_live": "Live",
+  "option_manual": "Manual"
 }

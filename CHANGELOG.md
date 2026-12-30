@@ -1,3 +1,7 @@
+# 1.9.3-dev (unreleased)
+
+- Floating live keyboard, configurable triggers and presentation; bundled app artwork; compact editor layout and schema refresh fix.
+
 # 1.9.2-dev (unreleased)
 
 - Independent responsive keyboard modal, automatic focus monitoring, registry fallback and diagnostics.
