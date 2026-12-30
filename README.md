@@ -39,3 +39,6 @@ Four layouts: classic, frosted, compact and launcher. Optional seek bar, configu
 
 ## 1.9.1 development
 Reorder six app slots by dragging or arrow buttons. Contextual editor fields hide irrelevant choices. Shared artwork cache and incremental updates reduce repeated work. CI generates four-design light/dark screenshots and bilingual marketing assets; find these in Actions artifacts. Actual Home Assistant acceptance remains required.
+
+### App launcher update
+Configure up to ten manual slots (app_launch_1 through app_launch_10). Automatic app insertion has been removed; old auto_apps settings are ignored. Apple TV and Music use localized source aliases and official tvOS bundle IDs as a direct-launch fallback.
