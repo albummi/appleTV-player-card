@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.9.1-dev (unreleased)
+- Simplify handset to navigation, Back and TV/Home with compact close and keyboard toggle. Detect Apple TV keyboard focus and support native text entry using HA keyboard actions.
 - Siri-style remote with tactile-style buttons, directional ring, one TV/Home key, Back instead of Menu and separate close control.
 - Remove automatic app insertion; support ten manual app slots and scrollable minimum-height tiles.
 - Resolve localized Apple TV and Music source names; use official tvOS app IDs for direct launch fallback.
