@@ -105,5 +105,13 @@
   "option_icon": "Icon",
   "option_text": "Text",
   "option_contain": "Fit inside",
-  "option_fill": "Fill"
+  "option_fill": "Fill",
+  "remote_close": "Close remote",
+  "remote_back": "Back",
+  "remote_home": "TV / Home",
+  "remote_up": "Up",
+  "remote_down": "Down",
+  "remote_left": "Left",
+  "remote_right": "Right",
+  "remote_select": "Select"
 }
