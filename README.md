@@ -33,3 +33,6 @@ Idle is powered on: the power button sends turn_off. Off and standby send turn_o
 
 ## Development
 Install Python dependencies from tools/requirements.txt and Playwright Chromium/WebKit. Run python tools/build.py, node --check appletv-player-card.js, python tools/qa.py test, python tools/qa.py bench, python tools/qa.py screenshots, python tools/build_docs.py. Edit ordered src/*.js and translations/*.json; the build generates both installable files. Run python tools/performance_compare.py after fetching full Git history for paired 1.8.1 comparisons. CI artifacts contain real mock-render screenshots and the searchable HTML manual.
+
+## 1.9.0 development preview
+Four layouts: classic, frosted, compact and launcher. Optional seek bar, configurable skips, remote panel, automatic source shortcuts, custom logo URLs, multiple volume players, volume cap, power confirmation, haptics, and grouped visual editor. The existing default remains classic. See the [manual](docs/manual.md) for all settings. Development branch only; device and final CI acceptance pending.
