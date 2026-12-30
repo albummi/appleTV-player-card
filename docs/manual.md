@@ -130,3 +130,6 @@ The handset now contains directional navigation, Back, TV/Home, keyboard and a s
 
 ### Automatic keyboard setup and compact editor
 The card requests entity registry entries over the Home Assistant WebSocket when the remote is opened, caches the resolved configuration entry and keyboard sensor, and invalidates the lookup when the card configuration changes. Manual overrides remain under Advanced. Normal settings use native two-column HA form grids that wrap on narrow screens, dropdowns, and a collapsed app ordering panel. All YAML keys remain flat.
+
+## 1.9.2 keyboard and haptics
+The keyboard opens independently of the remote when the matching focus sensor becomes active, including renamed/localized sensors resolved through registry metadata. A modal dialog fills narrow touch screens and is centered on larger screens. Closing restores the prior card/remote view and suppresses reopening until the focus sensor resets. iOS may require tapping the input before the native keyboard appears. Registry discovery starts on connection and retries failures, with individual-entry fallback. Diagnostics report missing sensor, entry or services. Haptic feedback uses the Home Assistant Companion bubbling haptic event. Compact editor groups adjacent options in native grids. Actual iOS and HA validation required.
