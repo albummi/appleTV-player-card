@@ -103,8 +103,17 @@ def tests(browser,url):
         assert page.evaluate("calls.at(-1).data.seek_position")==60
         c.locator("#remoteButton").click()
         assert c.locator(".remote-panel").is_visible()
-        c.locator(".remote-panel button").nth(1).click()
+        c.locator(".remote-panel [data-command=up]").click()
         assert page.evaluate("calls.at(-1).service")=="send_command"
+        assert page.evaluate("calls.at(-1).data.command")==["up"]
+        assert c.locator(".remote-panel [data-command=home]").count()==1
+        assert c.locator(".remote-panel [data-command=top_menu]").count()==0
+        c.locator(".remote-panel [data-command=menu]").click()
+        assert page.evaluate("calls.at(-1).data.command")==["menu"]
+        c.locator(".remote-panel [data-command=home]").click()
+        assert page.evaluate("calls.at(-1).data.command")==["home"]
+        c.locator(".remote-panel [data-command=close]").click()
+        assert c.locator(".remote-panel").count()==0
         page.evaluate("card._setVolume(.9)")
         assert page.evaluate("calls.at(-1).data.volume_level")==.5
         for design in ("classic","frosted","compact","launcher"):
