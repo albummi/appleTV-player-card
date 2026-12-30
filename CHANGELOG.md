@@ -1,3 +1,8 @@
+# 1.9.2-dev (unreleased)
+
+- Independent responsive keyboard modal, automatic focus monitoring, registry fallback and diagnostics.
+- Native Companion haptics and tighter editor spacing.
+
 # Changelog
 
 ## 1.9.1-dev (unreleased)
