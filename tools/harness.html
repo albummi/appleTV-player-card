@@ -1,0 +1,13 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:16px;background:#111827;color:#eee;font:16px system-ui;--primary-color:#2589f5;--primary-text-color:#eee;--secondary-text-color:#aaa;--secondary-background-color:#303948;--card-background-color:#202633}body.light{background:#eee;color:#222;--primary-text-color:#222;--secondary-text-color:#555;--secondary-background-color:#ddd;--card-background-color:#fff}appletv-player-card{width:min(100%,360px);height:420px;display:inline-block!important;vertical-align:top}ha-card{border-radius:16px}ha-icon{display:inline-flex;font-size:12px;align-items:center;justify-content:center}ha-form{display:grid;gap:8px;max-width:360px}
+</style><script>
+customElements.define('ha-card',class extends HTMLElement{});
+customElements.define('ha-icon',class extends HTMLElement{static get observedAttributes(){return ['icon']}attributeChangedCallback(){this.textContent=({'mdi:power':'⏻','mdi:play':'▶','mdi:pause':'Ⅱ','mdi:volume-plus':'+','mdi:volume-minus':'−','mdi:volume-off':'♪','mdi:volume-mute':'×'})[this.getAttribute('icon')]||'◆'}});
+customElements.define('ha-form',class extends HTMLElement{connectedCallback(){for(const s of this.schema||[]){const l=document.createElement('label');l.textContent=s.name+' ';const input=document.createElement('input');input.value=String(this.data?.[s.name]??'');l.append(input);this.append(l)}}});
+</script><script src="../appletv-player-card.js"></script><body><script>
+window.calls=[];window.errors=[];
+window.config={entity:'media_player.tv',remote_entity:'remote.tv',volume_entity:'media_player.arc',mute_button:true,volume_visibility:'always',app_launch_1:'netflix',app_launch_2:'apple-tv',app_launch_3:'prime-video',app_launch_4:'customlauncher Demo',custom_launchers:[{friendly_name:'Demo',script:'script.demo'}]};
+window.hass={states:{'media_player.tv':{state:'playing',attributes:{media_title:'Example movie',media_artist:'Example studio',app_name:'Netflix',media_duration:120,media_position:30}},'remote.tv':{state:'on',attributes:{}},'media_player.arc':{state:'on',attributes:{volume_level:.4,is_volume_muted:false}}},callService:(domain,service,data)=>{calls.push({domain,service,data});return Promise.resolve()},hassUrl:x=>x};
+window.setState=(state,attributes={})=>{hass={...hass,states:{...hass.states,'media_player.tv':{state,attributes}}};card.hass=hass};
+window.card=document.createElement('appletv-player-card');card.setConfig(config);card.hass=hass;document.body.append(card);window.ready=true;
+</script></body></html>

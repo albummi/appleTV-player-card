@@ -1,22 +1,61 @@
 name: Validate
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  syntax:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: JS-Syntax prüfen
-        run: node --check dist/appletv-player-card.js
-
   hacs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: hacs/action@main
         with:
           category: plugin
+          comment: 'false'
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tools/build.py
+      - run: node --check appletv-player-card.js
+      - run: node --check dist/appletv-player-card.js
+      - run: git diff --exit-code -- appletv-player-card.js dist/appletv-player-card.js
+      - run: python tools/qa.py test
+      - run: python tools/build_docs.py
+      - run: python tools/qa.py screenshots
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installable-js-manual-and-mock-screenshots
+          path: |
+            appletv-player-card.js
+            docs/index.html
+            artifacts/screenshots/*.png
+          if-no-files-found: error
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/qa.py bench
+      - run: python tools/performance_compare.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: benchmark
+          path: |
+            artifacts/benchmark.json
+            artifacts/comparison.json
+          if-no-files-found: error

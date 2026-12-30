@@ -1,0 +1,30 @@
+name: Release asset
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.event.release.prerelease == false && startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: python tools/build.py
+      - run: node --check appletv-player-card.js
+      - run: git diff --exit-code -- appletv-player-card.js dist/appletv-player-card.js
+      - name: Verify release tag matches bundle
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: python -c "import os,pathlib; assert \"var VERSION = '\"+os.environ['TAG'][1:]+\"'\" in pathlib.Path('appletv-player-card.js').read_text()"
+      - name: Upload installable asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" appletv-player-card.js

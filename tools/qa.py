@@ -1,0 +1,111 @@
+"""Mock browser tests, performance and real-card screenshots; no live HA."""
+import argparse, contextlib, functools, http.server, json, statistics, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+ROOT=Path(__file__).resolve().parents[1]
+@contextlib.contextmanager
+def serve():
+    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT)))
+    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    try: yield f"http://127.0.0.1:{server.server_port}/tools/harness.html"
+    finally: server.shutdown();server.server_close()
+def setup(browser,url,width=900):
+    page=browser.new_page(viewport={"width":width,"height":700},has_touch=width<500)
+    errors=[];page.on("pageerror",lambda e: errors.append(str(e)))
+    page.goto(url);page.wait_for_function("window.ready")
+    return page,errors
+def tests(browser,url):
+    for width in (900,390,480):
+        page,errors=setup(browser,url,width)
+        c=page.locator("appletv-player-card")
+        assert c.locator("#title").inner_text()=="Example movie"
+        assert c.locator("#remaining").inner_text()=="−1:30"
+        c.locator("#pp").click()
+        assert page.evaluate("calls.at(-1)")["service"]=="media_play_pause"
+        c.locator("#vp").click()
+        assert page.evaluate("calls.at(-1)")["data"]["volume_level"]==.43
+        c.locator("#mute").click()
+        assert page.evaluate("calls.at(-1)")["data"]["is_volume_muted"] is True
+        page.evaluate("setState('paused',{media_duration:120,media_position:60})")
+        assert c.locator("#remaining").inner_text()=="−1:00"
+        page.evaluate("setState('idle',{})")
+        assert c.locator(".tile").count()==4
+        c.locator(".tile").nth(3).click()
+        assert page.evaluate("calls.at(-1)")["data"]["entity_id"]=="script.demo"
+        page.evaluate("setState('playing',{app_name:'Netflix'})")
+        assert c.locator("#logo").is_visible()
+        page.evaluate("setState('unavailable',{})")
+        assert c.locator("#power").is_disabled()
+        page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{})")
+        assert not c.locator("#vol").is_visible()
+        assert page.evaluate("(()=>{try{card.setConfig({});return false}catch(e){return true}})()")
+        # Power service contract, independent of idle shortcut display.
+        page.evaluate("card.setConfig(config)")
+        for state,service in (("idle","turn_off"),("playing","turn_off"),("paused","turn_off"),("off","turn_on"),("standby","turn_on")):
+            page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
+            c.locator("#power").click()
+            page.wait_for_function("calls.length>0")
+            assert page.evaluate("calls.map(x=>[x.domain,x.service])")==[["media_player",service]]
+        for state in ("unknown","unavailable"):
+            page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
+            assert c.locator("#power").is_disabled()
+            assert page.evaluate("calls.length")==0
+        # Fallback independent of configured slots, including failed cover.
+        page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{app_id:'com.netflix.Netflix'})")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:movie-open"
+        page.evaluate("setState('playing',{app_id:'com.apple.TV'})")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:television-play"
+        page.evaluate("setState('playing',{app_name:'Unknown application',entity_picture:'/missing-cover.png'})")
+        c.locator("#logo").wait_for(state="visible")
+        assert c.locator("#logo").get_attribute("icon")=="mdi:play-circle-outline"
+        assert not c.locator("#art").is_visible()
+        for lang,label in (("de","Ein/Aus"),("en","Power"),("it","Accensione"),("es","Encendido"),("fr","Power")):
+            page.evaluate("(l)=>{hass={...hass,language:l};card.hass=hass}",lang)
+            assert c.locator("#power").get_attribute("aria-label")==label
+        # A rejected custom action must release busy and signal a failure.
+        page.evaluate("""() => {card.setConfig(config);setState('idle',{});window.notifications=[];card.addEventListener('hass-notification',e=>notifications.push(e.detail.message));hass={...hass,callService:()=>Promise.reject(Error('mock failure'))};card.hass=hass}""")
+        c.locator(".tile").nth(3).click()
+        page.wait_for_function("notifications.length===1 && !card._busy")
+        # Editor keeps its form, focus and scroll across ordinary input and HA updates.
+        page.evaluate("""() => {const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;window.editor=e;const panel=document.createElement('div');panel.id='scroll-panel';panel.style.cssText='height:140px;overflow:auto';panel.append(e);document.body.append(panel);window.originalForm=e.querySelector('ha-form');}""")
+        inp=page.locator("ha-form input").nth(5)
+        inp.focus()
+        page.evaluate("""() => {const p=document.querySelector('#scroll-panel');p.scrollTop=70;window.scrollBefore=p.scrollTop;originalForm.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{ticker:false}},bubbles:true}));editor.hass={...hass};}""")
+        assert page.evaluate("editor.querySelector('ha-form')===originalForm")
+        assert inp.evaluate("(el)=>document.activeElement===el")
+        assert page.evaluate("document.querySelector('#scroll-panel').scrollTop===scrollBefore")
+        page.evaluate("card.remove()")
+        assert page.evaluate("card._timer===0 && !card._busy && card._delays.size===0")
+        assert not errors,errors
+        page.close()
+def bench(browser,url):
+    results=[]
+    for width in (900,390):
+        page,errors=setup(browser,url,width)
+        for count in (1,10,30):
+            data=page.evaluate("""count=>{card.remove();const cards=[];let start=performance.now();for(let i=0;i<count;i++){const c=document.createElement('appletv-player-card');c.setConfig(config);c.hass=hass;document.body.append(c);cards.push(c)}document.body.offsetHeight;const build=performance.now()-start;const samples={unchanged:[],relevant:[],forced:[]};for(let j=0;j<110;j++){for(const mode of Object.keys(samples)){const t=performance.now();if(mode==='relevant')hass={...hass,states:{...hass.states,'media_player.tv':{state:'playing',attributes:{media_title:'Movie '+j,media_duration:120,media_position:j}}}};for(const c of cards){if(mode==='forced')c._update(true);else c.hass=hass}document.body.offsetHeight;if(j>=10)samples[mode].push(performance.now()-t)}}cards.forEach(c=>c.remove());return {build,samples}}""",count)
+            results.append({"width":width,"cards":count,"build_ms":data["build"],"updates":{k:{"median_ms":statistics.median(v),"p95_ms":sorted(v)[94]} for k,v in data["samples"].items()}})
+        assert not errors,errors
+        page.close()
+    out=ROOT/"artifacts";out.mkdir(exist_ok=True);(out/"benchmark.json").write_text(json.dumps(results,indent=2));print(json.dumps(results,indent=2))
+def screenshots(browser,url):
+    out=ROOT/"artifacts/screenshots";out.mkdir(parents=True,exist_ok=True)
+    for width in (900,390):
+        page,errors=setup(browser,url,width)
+        for theme in ("dark","light"):
+            page.evaluate("(t)=>document.body.className=t",theme)
+            for state in ("playing","paused","idle","unavailable"):
+                page.evaluate("(s)=>setState(s,{media_title:'Example movie',app_name:s==='idle'?'':'Netflix',media_duration:120,media_position:30})",state)
+                page.locator("appletv-player-card").screenshot(path=str(out/f"{width}-{theme}-{state}.png"),animations="disabled")
+        page.evaluate("const e=card.constructor.getConfigElement();e.setConfig(config);e.hass=hass;document.body.append(e);card.remove()")
+        page.locator("appletv-player-card-editor").screenshot(path=str(out/f"{width}-mock-editor.png"))
+        assert not errors,errors
+        page.close()
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument("mode",choices=["test","bench","screenshots"]);args=parser.parse_args()
+    with serve() as url,sync_playwright() as p:
+        for engine in ([p.chromium,p.webkit] if args.mode=="test" else [p.chromium]):
+            browser=engine.launch()
+            try: {"test":tests,"bench":bench,"screenshots":screenshots}[args.mode](browser,url)
+            finally: browser.close()
+if __name__=="__main__":main()
