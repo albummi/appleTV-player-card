@@ -40,7 +40,7 @@
       var configured = [];
       for (var i = 1; i <= 6; i++) { var launcher = this._resolveLauncher(this._config['app_launch_' + i]); if (launcher) { launcher.slot = i; configured.push(launcher); } }
       if (!configured.length && Array.isArray(this._config.shortcuts)) return this._config.shortcuts.filter((item) => item && item.name).map((item) => Object.assign({ kind: 'legacy' }, item));
-      if(this._config.auto_apps){const list=this._hass?.states[this._config.entity]?.attributes?.source_list||[];for(const source of list){if(typeof source==='string'&&!configured.some(x=>x.source?.toLowerCase()===source.toLowerCase()))configured.push({kind:'app',label:source,source,icon:'mdi:apps'});if(configured.length>=24)break;}}return configured;
+      if(this._config.auto_apps){const sources=this._hass?.states[this._config.entity]?.attributes?.source_list;const list=Array.isArray(sources)?sources:[];for(const source of list){if(typeof source==='string'&&!configured.some(x=>x.source?.toLowerCase()===source.toLowerCase()))configured.push({kind:'app',label:source,source,icon:'mdi:apps'});if(configured.length>=24)break;}}return configured;
     }
     _buildTiles() {
       var grid = this._grid; while (grid.firstChild) grid.removeChild(grid.firstChild);
