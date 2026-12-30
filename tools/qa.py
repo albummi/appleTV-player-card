@@ -124,6 +124,11 @@ def tests(browser,url):
         assert not c.locator(".remote-keyboard input").is_visible()
         c.locator(".remote-panel [data-command=close]").click()
         assert c.locator(".remote-panel").count()==0
+        page.evaluate("card.setConfig({...config,show_remote:true,remote_size:\'full\'});card._toggleRemote()")
+        assert c.locator(".remote-panel [data-command=power]").count()==1
+        assert c.locator(".remote-panel [data-command=volume_up]").count()==1
+        assert c.locator(".remote-panel [data-command=keyboard]").count()==1
+        c.locator(".remote-panel [data-command=close]").click()
         page.evaluate("card._setVolume(.9)")
         assert page.evaluate("calls.at(-1).data.volume_level")==.5
         for design in ("classic","frosted","compact","launcher"):
