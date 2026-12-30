@@ -112,3 +112,6 @@ animation: true
 low_performance_mode: false
 ```
 Automatic accent uses a bounded color cache and readable artwork; cross-origin images may prevent sampling. Low performance disables decorative blur, shadows and animation. Shared timer and viewport observation reduce background updates. Grouped editor offers general, playback, audio, apps, appearance, performance, and diagnostics with a live preview. All features are subject to mock and real HA acceptance.
+
+## Reordering and contextual settings (1.9.1)
+Open Apps and shortcuts and drag a slot to another position, or use the up/down arrows on touch and keyboard devices. Existing YAML slot values are reordered, including empty slots; automatic source additions remain after manually configured slots. The editor hides seek distances until skip controls are enabled, cover options when artwork is disabled, and manual accent when automatic accent is enabled. Hidden settings are retained. The bounded in-memory artwork cache retains at most 64 image entries for two minutes; browser HTTP behavior remains authoritative and low-performance mode bypasses preloading.
