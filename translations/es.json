@@ -105,5 +105,13 @@
   "option_icon": "Icono",
   "option_text": "Texto",
   "option_contain": "Ajustar",
-  "option_fill": "Rellenar"
+  "option_fill": "Rellenar",
+  "remote_close": "Cerrar mando",
+  "remote_back": "Atrás",
+  "remote_home": "TV / Inicio",
+  "remote_up": "Arriba",
+  "remote_down": "Abajo",
+  "remote_left": "Izquierda",
+  "remote_right": "Derecha",
+  "remote_select": "Seleccionar"
 }
