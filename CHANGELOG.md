@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.1-dev (unreleased)
+- App slot drag/drop and accessible arrow ordering; contextual fields and translated design options.
+- Shared bounded artwork cache, remote-state watch, source-list and DOM update guards, seek aliases.
+- Fix preview test selector collision; design screenshots and bilingual screenshot-based marketing generation.
+- Exact-head CI and device validation pending.
+
+
 ## 1.9.0-dev (unreleased)
 - Seek bar and skip controls, dynamic app sources and custom artwork, remote panel, volume selector/cap, confirmation and haptics.
 - Classic, frosted, compact and launcher presets with appearance controls.
