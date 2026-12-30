@@ -22,3 +22,6 @@ Owner approved all proposed playback, source, remote, volume, design, editor and
 
 ## 1.9.1 follow-up
 Branch feature/1.9.1 based on 686d1d7. Fix test collision between preview and main card; add drag/drop and arrow ordering of six slots, contextual fields, translated options, bounded shared artwork cache, remote-state watching, seek aliases, theme/design screenshots and screenshot-based marketing. Cache keeps Image objects only, not a persistent offline cache; HTTP caching remains browser controlled. Exact-head tests and physical HA/iOS acceptance pending. HACS topics require owner metadata change. No automatic merge.
+
+## 1.9.2 follow-up
+Branch feature/1.9.2 from 54194c1. Keyboard dialog independent of remote, preserve previous view, suppress reopen until focus resets, resolve registry on connection, ignore stale lookup results. Native haptic event. Verify real HA keyboard actions and sensor on iPhone; browser autofocus is not guaranteed. Keep previous branch unchanged.
