@@ -9,7 +9,7 @@
   ha-card.sc[data-design=frosted] .art,ha-card.sc[data-background=cover] .art{position:relative;z-index:auto;opacity:1;height:auto}
   ha-card[data-design=compact]{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto auto}
   ha-card[data-design=compact] .art{grid-row:1/3;height:100%}ha-card[data-design=compact] .vol,ha-card[data-design=compact] .seek{grid-column:1/-1}
-  ha-card[data-design=launcher] .grid{grid-auto-rows:minmax(52px,1fr)}
+  ha-card[data-design=launcher] .grid{grid-auto-rows:minmax(76px,1fr)}
   ha-card[data-frame=accent_shadow]{box-shadow:inset 0 0 0 1px var(--primary-color),0 0 16px color-mix(in srgb,var(--primary-color) 45%,transparent)}
   ha-card[data-controls=square] .btn{border-radius:8px}ha-card[data-controls=ios] .btn{border-radius:14px;background:color-mix(in srgb,var(--primary-color) 20%,var(--secondary-background-color))}
   ha-card .art img.cover{max-width:var(--cover-size,100%);max-height:var(--cover-size,100%);object-fit:var(--cover-fit,contain);aspect-ratio:var(--cover-ratio,auto)}
