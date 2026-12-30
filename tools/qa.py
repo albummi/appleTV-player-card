@@ -56,6 +56,23 @@ def tests(browser,url):
             page.evaluate("(s)=>{setState(s,{});calls.length=0}",state)
             assert c.locator("#power").is_disabled()
             assert page.evaluate("calls.length")==0
+        # Old auto_apps config must not add any unselected sources.
+        page.evaluate("""() => {card.setConfig({...config,auto_apps:true,app_launch_10:'apple-music'});setState('idle',{source_list:['TV','Musik','YouTube',...Array.from({length:25},(_,i)=>'App '+i)]});calls.length=0;}""")
+        assert c.locator(".tile").count()==5
+        c.locator(".tile").nth(1).click()
+        page.wait_for_function("calls.length>0 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.source")=="TV"
+        c.locator(".tile").nth(4).click()
+        page.wait_for_function("calls.length>1 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.source")=="Musik"
+        page.evaluate("setState('idle',{source_list:['YouTube']});calls.length=0")
+        c.locator(".tile").nth(4).click()
+        page.wait_for_function("calls.length>0 && !card._busy")
+        assert page.evaluate("calls.at(-1).service")=="play_media"
+        assert page.evaluate("calls.at(-1).data.media_content_id")=="com.apple.TVMusic"
+        c.locator(".tile").nth(1).click()
+        page.wait_for_function("calls.length>1 && !card._busy")
+        assert page.evaluate("calls.at(-1).data.media_content_id")=="com.apple.TVWatchList"
         # Fallback independent of configured slots, including failed cover.
         page.evaluate("card.setConfig({entity:'media_player.tv'});setState('playing',{app_id:'com.netflix.Netflix'})")
         assert c.locator("#logo").get_attribute("icon")=="mdi:movie-open"
