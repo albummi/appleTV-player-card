@@ -143,5 +143,7 @@
   "option_hybrid": "Remote Hybrid",
   "option_fullscreen": "Vollbild",
   "option_live": "Live",
-  "option_manual": "Manuell"
+  "option_manual": "Manuell",
+  "keyboard_live_status": "LIVE",
+  "keyboard_wait_status": "Warten"
 }
