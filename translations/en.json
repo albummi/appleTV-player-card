@@ -126,5 +126,7 @@
   "keyboard_config_entry_id": "Apple TV configuration entry ID",
   "remote_size": "Remote size",
   "option_small": "Small",
-  "option_full": "Full"
+  "option_full": "Full",
+  "advanced": "Advanced",
+  "keyboard_detecting": "Detecting Apple TV…"
 }
